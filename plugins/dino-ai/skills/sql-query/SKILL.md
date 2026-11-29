@@ -95,9 +95,10 @@ python3 "$KIT/scripts/sql_guard.py" check --file query.sql --dialect snowflake  
 # or: --sql "select ..."      optional: --limit 500
 ```
 
-On the MCP route always pass `--limit-argument`: `run_sql_query` refuses a `LIMIT` clause in the
-SQL and takes the row limit as its own `limit` argument, so the guard keeps the limit out of `sql`
-(moving a trailing `LIMIT n` there into `limit.value`) and hands it to you as a number.
+On the MCP route always pass `--limit-argument`: `run_sql_query` takes the row limit as its own
+`limit` argument and asks for no `LIMIT` in the SQL, so the guard adds none and hands you the limit
+as `limit.value`. A `LIMIT` the statement already has stays in it (lowered to 1,000 if higher):
+next to its `ORDER BY` it decides which rows a top-N keeps, which the tool's outer limit cannot.
 
 Always pass `--dialect`. For SQL Server, Microsoft Fabric and Synapse pass `tsql`, `sqlserver`,
 `fabric` or `synapse`: those have no `LIMIT` clause, so the guard adds none and warns when
@@ -109,7 +110,7 @@ The guard prints one JSON object. Exit code 0 means the statement may run, 1 mea
 | Field | Use |
 | - | - |
 | `allowed` | `false`: do not run it. `reasons` says why |
-| `sql` | the statement to run: with `LIMIT` added or lowered, or with `--limit-argument`, with no `LIMIT` |
+| `sql` | the statement to run: with `LIMIT` added or lowered; with `--limit-argument`, with no `LIMIT` added |
 | `read_only`, `statement_type` | what the guard classified it as |
 | `limit.value`, `limit.applied`, `limit.note` | the row limit in force. Keep `value` for step 6; on the MCP route it is the tool's `limit` argument |
 | `warnings` | fix these before running (for example `SELECT *`, or a missing `TOP`) |
@@ -129,7 +130,10 @@ such a statement as a write yourself.
 
 - **MCP**: call `run_sql_query` with the guard's `sql` as `query` and its `limit.value` as
   `limit`. The tool's default limit is 10 rows, so never leave `limit` out. If the tool's schema
-  in this session names its arguments differently, follow the schema.
+  in this session names its arguments differently, follow the schema. The tool runs the statement
+  inside an outer `SELECT`, so `SHOW`, `DESCRIBE` and `EXPLAIN` fail through it:
+  read `INFORMATION_SCHEMA` views instead. For a top-N, keep `ORDER BY ... LIMIT n` in the
+  statement; for a full result, do not rely on the row order and sort before showing it.
 - **API**, when the result should be kept as a dataset: `dataset.py fetch` runs the guard
   itself, has a DinoAI agent run the statement, and stores the result.
   ```bash
@@ -161,6 +165,7 @@ To keep a CSV you got from MCP, store it with
 - Show the SQL that ran (the guarded text), so the user can check it.
 - Say which filter and limit applied, and whether the result was truncated.
 - Do not paste the whole CSV into chat. Offer the stored dataset or a summary instead.
+- **If it should happen again**, every week or whenever a number moves, offer to turn it into a DinoAI agent that runs this analysis on a schedule and posts it to Slack (the `dinoai-agents` skill, which has a weekly digest and an anomaly investigator to start from).
 
 ## Personal data
 

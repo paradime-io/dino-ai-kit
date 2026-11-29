@@ -150,22 +150,28 @@ class LimitArgumentTests(unittest.TestCase):
         self.assertEqual(result["limit"]["value"], 500)
         self.assertTrue(result["limit"]["argument"])
 
-    def test_trailing_limit_moves_to_the_argument(self):
+    def test_own_limit_stays_with_its_order_by(self):
         result = check("select id from t order by id limit 20", limit_argument=True)
-        self.assertEqual(result["sql"], "select id from t order by id")
+        self.assertEqual(result["sql"], "select id from t order by id limit 20")
         self.assertEqual(result["limit"]["value"], 20)
 
-    def test_trailing_limit_above_cap_is_lowered(self):
+    def test_own_limit_above_cap_is_lowered(self):
         result = check("select id from t limit 5000", limit_argument=True)
-        self.assertEqual(result["sql"], "select id from t")
+        self.assertEqual(result["sql"], "select id from t LIMIT 1000")
         self.assertEqual(result["limit"]["value"], 1000)
 
-    def test_other_row_bounds_are_left_with_a_warning(self):
+    def test_top_and_fetch_stay(self):
         for sql in ("select id from t limit 10 offset 5", "select top 10 id from t"):
             with self.subTest(sql=sql):
                 result = check(sql, limit_argument=True)
                 self.assertEqual(result["sql"], sql)
-                self.assertTrue(any("limit argument" in warning for warning in result["warnings"]))
+                self.assertEqual(result["warnings"], [])
+
+    def test_show_gets_a_limit_and_a_warning(self):
+        result = check("show semantic views in account", limit=50, limit_argument=True)
+        self.assertTrue(result["allowed"])
+        self.assertEqual(result["limit"]["value"], 50)
+        self.assertTrue(any("INFORMATION_SCHEMA" in warning for warning in result["warnings"]))
 
     def test_writes_are_still_blocked(self):
         result = check("delete from t", limit_argument=True)

@@ -2,7 +2,7 @@
 
 ## What this repository is
 
-The Paradime DinoAI Kit: one plugin, `plugins/dino-ai/`, that makes AI coding agents (Claude Code, OpenAI Codex, Cursor, Grok) do data work through Paradime. It ships fifteen skills, hooks that detect data requests, and standard-library Python scripts that call the Paradime GraphQL API.
+The Paradime DinoAI Kit: one plugin, `plugins/dino-ai/`, that makes AI coding agents (Claude Code, OpenAI Codex, Cursor, Grok) do data work through Paradime. It ships sixteen skills, hooks that detect data requests, and standard-library Python scripts that call the Paradime GraphQL API.
 
 ## Layout
 
@@ -28,7 +28,7 @@ plugins/dino-ai/                         the plugin (published name: paradime)
     router/context.py                    hook output text and per-host format
     router/prompt_filter.py              UserPromptSubmit hook
     router/session_start.py              SessionStart hook
-  skills/<name>/SKILL.md                 fifteen skills, each with references/ and sometimes assets/
+  skills/<name>/SKILL.md                 sixteen skills, each with references/ and sometimes assets/
   assets/logo.svg                        Paradime mark, used by every manifest
   LICENSE, LICENSE-SKILLS.md             copies of the root files (the plugin folder is what gets installed)
 .claude-plugin/marketplace.json          Claude Code marketplace

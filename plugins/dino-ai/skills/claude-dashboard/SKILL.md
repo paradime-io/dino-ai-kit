@@ -37,16 +37,22 @@ How to tell:
 
 From the conversation, or by asking once: the decision or question it serves, the metrics and their exact definitions (net or gross, which statuses count, which date), the time range and grain, the breakdowns, and who will open it. Each filter a viewer can change is a column the query must return or a placeholder in its SQL (step 4), so agree on at most two or three.
 
-### 2. Find the tables
+### 2. Find the definitions and the tables
 
-Use the `discovery-metadata` skill (dbt models, columns, descriptions) or `warehouse-metadata` (schemas and tables). Prefer mart models. Note the warehouse type for the SQL dialect.
+Use a metric definition the data team already agreed before writing one of your own, so the dashboard counts what every other report counts. Read [references/metric-sources.md](references/metric-sources.md), which covers, in this order:
+
+- **Snowflake semantic views**: find them in `INFORMATION_SCHEMA.SEMANTIC_VIEWS` and `SEMANTIC_METRICS`, and query them with the `SEMANTIC_VIEW(...)` clause, so Snowflake computes the metric.
+- **dbt metrics and semantic models**: their definitions from the Discovery API and the YAML in the repository, turned into SQL against the model they are built on.
+- **Mart model columns**, through the `discovery-metadata` skill (dbt models, columns, descriptions) or `warehouse-metadata` (schemas and tables).
+
+Note the warehouse type for the SQL dialect, and which definition each chart will follow.
 
 ### 3. Write one aggregated statement per chart
 
 A query result is capped at 1,000 rows and every viewer's browser runs every query on every load, so each statement returns exactly the rows its chart draws, already grouped:
 
 - a monthly trend by region: `group by month, region` (24 x 5 = 120 rows);
-- a ranking: ordered, with the top 10 to 15 and the rest summed as `Other` in SQL;
+- a ranking: `order by ... limit 15` kept in the statement (the guard leaves it there), with the rest summed as `Other` in SQL;
 - a headline number: a one-row query; a ratio: numerator and denominator columns, divided in SQL;
 - no raw rows, no `select *`, no personal fields unless the user asked for them.
 
@@ -66,7 +72,7 @@ Show the user the statements, then run each once through the **connector's** `ru
 
 - **Truncated**: rows equal to the limit means rows are missing. Aggregate further and test again.
 - **Plausible**: zero rows, a lone null or a total far from what the user expects usually means a wrong filter or table.
-- **Shape**: the column names the chart will use, and which values come back as text (numbers and dates often do).
+- **Shape**: the column names the chart will use, and which values come back as text (numbers and dates often do). The tool returns CSV, and the order of rows is not guaranteed: the page sorts what it draws.
 
 A filter that goes into the SQL is a `{{name}}` placeholder in `query`, with a rule that limits it to a fixed list of values or a date. Never let a free-text value into SQL. Guard the statement with each kind of value substituted. Filtering rows already fetched, in the page, is simpler and is the default.
 
@@ -75,7 +81,7 @@ A filter that goes into the SQL is a `{{name}}` placeholder in `query`, with a r
 Create the artifact from the **Data** template and follow the instructions it returns: they say how to write the page and its datasets, and how to read whether the page ran. For Claude Code, that is the Artifact tool's template list and its `type_url`; in claude.ai, ask for a Data artifact. What this skill adds:
 
 - One dataset per tested call, with `source` `{"kind": "call", "connector": "<the connector's name as the user added it>", "tool": "run_sql_query", "args": {"query": "<guard sql>", "limit": <limit.value>}}` and `langs` `{"query": "sql"}`, so viewers see the SQL formatted. Copy the `args` byte for byte from the call that worked.
-- A dataset `title` that names the metric ("Net revenue by month and region"), and a `description` that states its definition and time range.
+- A dataset `title` that names the metric ("Net revenue by month and region"), and a `description` that states its definition, which source it follows (the semantic view, the dbt metric, or the column), and the time range.
 - The dashboard title states the main finding only when the data you tested supports it ("Net revenue up 18% year on year, led by EMEA"). Never state a number you have not seen in a result.
 - One chart per question, the finding first: headline numbers, then the main chart, then supporting charts, then a table. At most four coloured series.
 
@@ -87,6 +93,7 @@ Read the template's run report as its instructions say, fix what it confirms, an
 - That each chart runs its query through each viewer's own Paradime connection when they open it, so viewers need the Paradime connector and see what their Paradime role allows; with live sharing, everyone sees the sharer's results.
 - That opening the page runs every query on the warehouse, so it uses warehouse compute per view.
 - How to change it: ask Claude, or edit in the artifact.
+- **If it should happen again**, every week or whenever a number moves, offer to turn it into a DinoAI agent that runs this analysis on a schedule and posts it to Slack (the `dinoai-agents` skill, which has a weekly digest and an anomaly investigator to start from).
 
 ## Without the Paradime connector
 

@@ -56,6 +56,22 @@ INTENTS: Tuple[Intent, ...] = (
             r"\b(build|create|deploy|make|write|trigger|run|schedule)\b.{0,40}\b(data\s+)?agents?\b.{0,40}\b(paradime|dino|dbt|pipeline|warehouse|data\s+quality)\b",
             r"\b(paradime|dino)\b.{0,40}\bagents?\b",
             r"\b(build|create|deploy|make|write|set\s?up)\b.{0,20}\b(an?\s+)?agents?\b.{0,80}\b(kpis?|metrics?|revenue|orders?|signups?|data|warehouse|tables?|models?|sql|quer(y|ies)|dbt|bolt)\b",
+            # Analysis delivered to Slack, or on a recurring basis, is an agent's job.
+            r"\b(analy[sz](e|is|es)|digest|report|summary|metrics?|kpis?|insights?|findings?|anomal(y|ies))\b.{0,80}\b(slack|#[a-z0-9][a-z0-9_-]*)\b",
+            r"\bslack\b.{0,60}\b(analy[sz](e|is)|digest|report|summary|metrics?|kpis?|data\s+questions?)\b",
+            r"\b(answer|field|handle)\b.{0,40}\bquestions?\b.{0,40}\b(in|on|from)\s+slack\b",
+            r"\bevery\s+(day|morning|week|monday|tuesday|wednesday|thursday|friday|month|night)\b.{0,80}\b(report|digest|summary|analy[sz](e|is)|metrics?|kpis?)\b",
+            r"\balert\b.{0,40}\b(when|if)\b.{0,40}\b(metric|kpi|revenue|number|signups?|orders?)\b",
+        ),
+    ),
+    Intent(
+        "dlt-ingestion-pipeline",
+        "an ingestion pipeline that loads data into the warehouse",
+        _compile(
+            r"\bdlt(hub)?\b",
+            r"\b(ingest(ion)?|extract\s+and\s+load)\b.{0,80}\b(pipeline|data|api|from|into)\b",
+            r"\b(load|pull|sync|replicate|copy|land)\b.{0,40}\bfrom\b.{0,40}\b(api|rest\s+api|stripe|hubspot|salesforce|postgres(ql)?|mysql|google\s+sheets?|s3|gcs|notion|airtable|jira|asana|zendesk|shopify)\b.{0,60}\b(into|to)\b",
+            r"\breplace\b.{0,30}\b(fivetran|airbyte|stitch)\b",
         ),
     ),
     Intent(

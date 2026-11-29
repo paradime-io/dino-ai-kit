@@ -34,7 +34,8 @@ Codex, Cursor and Grok: see the [repository README](https://github.com/paradime-
 | `data-visualization` | Build charts and dashboards from SQL queries, as one HTML file |
 | `streamlit-app` | Create a Streamlit app from data |
 | `react-data-app` | Create a React app from data |
-| `dinoai-agents` | Build, deploy, run and schedule DinoAI Programmable Agents |
+| `dinoai-agents` | Build, deploy and schedule DinoAI agents that analyse data and deliver it: a Slack digest, an analyst in Slack, a metric alert, renewal notes |
+| `dlt-ingestion-pipeline` | Build a dlt pipeline that loads an API, database, files or SaaS tool into the warehouse, scheduled in Bolt |
 
 In Claude Code a skill can be called by name, for example `/paradime:bolt-pipeline-status`. Usually you just ask, and the plugin picks.
 
@@ -66,7 +67,7 @@ Requirements: Python 3.11 or later. On Windows, Git Bash for the hooks.
 
 ```text
 .claude-plugin/ .codex-plugin/ .cursor-plugin/ .grok-plugin/   one manifest per host
-skills/                     the fifteen skills
+skills/                     the sixteen skills
 hooks/prompt-hooks.json     Claude Code and Codex: session and prompt hooks
 hooks/cursor-hooks.json     Cursor: session hook
 rules/                      Cursor: always-on routing rule

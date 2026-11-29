@@ -9,22 +9,31 @@ Skills and a plugin that make your AI coding agent do data work through [Paradim
 
 ## What it does
 
+### Agents that do the analysis and deliver it
+
+Your coding agent designs, deploys, tests and schedules DinoAI agents that then run on their own inside Paradime, with the warehouse, the dbt project, Bolt and Slack at hand (`dinoai-agents`):
+
+| Ask for | What runs, and where the result lands |
+| - | - |
+| "Every Monday, go through last week's product metrics and tell #product-metrics what moved and why" | A weekly digest in Slack: what moved, the segment behind each move, what to distrust this week, a chart for the biggest move |
+| "Let people ask data questions by mentioning @Paradime in Slack" | An analyst in Slack that answers in the thread with the number, a table or chart, and the SQL it ran; follow-ups keep context |
+| "After the nightly build, check revenue and signups and tell us only if something looks off" | An anomaly investigator that says data problem or business change, with the evidence |
+| "Every morning, check the data is fresh before people use it" | A freshness and load watcher that posts only when a table is late, with the run behind it |
+| "Before each renewal, put a usage summary on the HubSpot account" | A usage note on every company renewing in 30 days, and one line in Slack |
+| "When a Bolt run fails, find the cause and post it in #data-oncall" | A triage agent on the failed run, or a healer that opens the fix pull request |
+
+The agent examples follow Paradime's own guides and Agent app templates; [`dinoai-agents`](plugins/dino-ai/skills/dinoai-agents/references/use-cases.md) lists them all.
+
+### Data work in your coding session
+
 | Ask for | Skill |
 | - | - |
-| "How many orders did we take last week, by region?" | `sql-query`: runs SQL through Paradime, read-only by default, one statement at a time, with a row limit |
-| "What tables are in the analytics schema, and what are their columns?" | `warehouse-metadata`: databases, schemas, tables and columns of whichever warehouse the workspace uses |
-| "Which models failed? Who owns `fct_orders`? Is this source fresh?" | `discovery-metadata`: dbt project metadata from Paradime's Discovery API |
-| "What breaks if I drop this column?" | `lineage-dependencies`: upstream, downstream and column-level lineage |
-| "What is the state of our pipelines?" | `bolt-pipeline-status`: schedules, last runs, what is running, what failed and why |
-| "Run dbt build every night at 2am and alert Slack on failure" | `bolt-create-pipeline`: Bolt schedules as YAML or through the API |
-| "Why did last night's run fail? Fix it." | `bolt-fix-pipeline`: logs, failed dbt nodes, the fix, the retry |
-| "Build a React dashboard for these metrics" | `claude-dashboard`: a dashboard inside Claude, as an artifact whose charts query the warehouse through the Paradime connector each time it is opened |
-| "Chart revenue by month" | `data-visualization`: charts and dashboards as one HTML file |
-| "Build me a Streamlit app for churn" | `streamlit-app` |
-| "Build a React app our sales team can open" | `react-data-app`: a Vite, React and TypeScript app to host anywhere |
-| "Build an agent that checks our KPIs every Monday and tells Slack what changed and why" | `dinoai-agents`: design, deploy, run and schedule DinoAI Programmable Agents |
-| "Create a Paradime workspace for the marketing team" | `paradime-create-workspace`: the workspace, its repository, warehouse connections, environments and users |
-| "Connect Claude to Paradime" | `paradime-connect`: the MCP server or an API key for an account you already have |
+| "Load our Stripe and HubSpot data into Snowflake every morning, before dbt runs" | `dlt-ingestion-pipeline`: a dlt pipeline in the dbt repository, credentials in Paradime, scheduled in Bolt |
+| "Build a React dashboard for these metrics" | `claude-dashboard`: a dashboard inside Claude whose charts query the warehouse through the Paradime connector each time it is opened |
+| "Run dbt build every night at 2am" / "Why did last night's run fail? Fix it." / "What is the state of our pipelines?" | `bolt-create-pipeline`, `bolt-fix-pipeline`, `bolt-pipeline-status` |
+| "How many orders did we take last week?" / "What breaks if I drop this column?" | `sql-query`, `warehouse-metadata`, `discovery-metadata`, `lineage-dependencies` |
+| "Chart revenue by month" / "Build a Streamlit or React app for this" | `data-visualization`, `streamlit-app`, `react-data-app` |
+| "Create a Paradime workspace for the marketing team" / "Connect Claude to Paradime" | `paradime-create-workspace`, `paradime-connect` |
 
 Anything else about data goes to `paradime-router`, which picks the backend and the skill. Requests that have nothing to do with data ("fix the bug in auth.py") are left to your agent as before.
 

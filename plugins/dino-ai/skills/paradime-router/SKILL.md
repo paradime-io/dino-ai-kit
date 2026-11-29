@@ -48,9 +48,12 @@ A user with several Paradime workspaces: with MCP, call `list_workspaces` and `s
 | A chart or dashboard as a file to share or host | `data-visualization` |
 | A Streamlit app on the data | `streamlit-app` |
 | A React app on the data | `react-data-app` |
-| A DinoAI agent designed, deployed, triggered or scheduled | `dinoai-agents` |
+| An agent that does the work on its own: analysis posted to Slack on a schedule, an analyst answering questions in Slack, an alert that investigates a metric, a reliability or review agent | `dinoai-agents` |
+| Data from an API, database, files or SaaS tool loaded into the warehouse, on a schedule | `dlt-ingestion-pipeline` |
 | Paradime connected, an API key set up, a connection problem fixed | `paradime-connect` |
 | A new Paradime workspace created, or an existing one's setup finished (repository, warehouse connections, environments, users) | `paradime-create-workspace` |
+
+When the user wants an analysis repeated or delivered ("every Monday", "post it to Slack", "tell us when"), that is an agent: do the analysis once to agree on it, then build the agent with `dinoai-agents`.
 
 Requests often need several in order. "Chart revenue by region" is `discovery-metadata` or `warehouse-metadata` to find the right table and columns, `sql-query` to get the numbers, then `data-visualization`. Load each skill when its step starts.
 

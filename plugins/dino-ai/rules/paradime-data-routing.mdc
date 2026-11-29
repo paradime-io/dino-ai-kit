@@ -14,7 +14,8 @@ When a request needs data, metadata, a data pipeline or a data agent, handle it 
 - A failed pipeline run: `bolt-fix-pipeline`
 - A chart or dashboard file: `data-visualization`. A dashboard inside Claude: `claude-dashboard`
 - A Streamlit app: `streamlit-app`. A React app on data: `react-data-app`
-- A DinoAI agent: `dinoai-agents`
+- An agent that analyses and delivers on its own (a Slack digest, an analyst in Slack, a metric alert), or any DinoAI agent: `dinoai-agents`
+- Loading data from an API, database, files or SaaS tool into the warehouse: `dlt-ingestion-pipeline`
 - Anything else about data, or when unsure: `paradime-router`
 - No Paradime connection yet: `paradime-connect`
 - A new Paradime workspace, or finishing one's setup: `paradime-create-workspace`

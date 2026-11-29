@@ -27,6 +27,7 @@ EXPECTED_SKILLS = {
     "streamlit-app",
     "react-data-app",
     "dinoai-agents",
+    "dlt-ingestion-pipeline",
 }
 
 MANIFESTS = {
@@ -250,6 +251,17 @@ class SkillTests(unittest.TestCase):
                 self.assertEqual(text.count("("), text.count(")"))
                 self.assertRegex(text.strip(), r"^(query|mutation|fragment)\b")
                 self.assertEqual(len(re.findall(r"^(query|mutation)\b", text, re.M)), 1)
+
+    def test_example_agents_use_documented_tools(self):
+        documented = set(re.findall(r"`([a-z][a-z0-9_]+)`", (SKILLS / "dinoai-agents" / "references" / "tools.md").read_text()))
+        for path in (SKILLS / "dinoai-agents" / "assets").glob("*.yml"):
+            text = path.read_text(encoding="utf-8")
+            block = re.search(r"^tools:\n(?:  .*\n)*?  list:\n((?:    - .*\n)+)", text, re.M)
+            if not block:
+                continue
+            for tool in re.findall(r"^    - ([A-Za-z0-9_*]+)", block.group(1), re.M):
+                with self.subTest(agent=path.name, tool=tool):
+                    self.assertTrue(tool.startswith("mcp__") or tool in documented)
 
     def test_skills_reference_scripts_that_exist(self):
         for document in SKILLS.rglob("*.md"):

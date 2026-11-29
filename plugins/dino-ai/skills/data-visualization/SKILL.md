@@ -123,6 +123,7 @@ Tell the user:
 - "Data as of" the fetch time, and that the file is a snapshot with no credentials in it.
 - How to refresh: ask you to re-run the saved queries and rebuild, or schedule it (options in [references/datasets.md](references/datasets.md)).
 - Anything the reader must know to trust it: definitions, filters, a truncated or empty dataset, charts not visually verified.
+- **If it should happen again**, every week or whenever a number moves, offer to turn it into a DinoAI agent that runs this analysis on a schedule and posts it to Slack (the `dinoai-agents` skill, which has a weekly digest and an anomaly investigator to start from).
 
 ## Privacy and sharing
 

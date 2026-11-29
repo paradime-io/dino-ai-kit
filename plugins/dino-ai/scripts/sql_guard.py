@@ -8,9 +8,9 @@ The guard is the kit's control point for ad hoc SQL. It:
   passes --allow-write, which a skill does only after the user approved the
   exact statement;
 - makes sure a row limit applies, adding one or lowering one that is too high.
-  With --limit-argument it returns the limit as a value instead, for a tool
-  that takes it as an argument and refuses a LIMIT clause in the SQL (the
-  Paradime MCP tool run_sql_query).
+  With --limit-argument it adds no LIMIT and returns the limit as a value,
+  for a tool that takes it as an argument (the Paradime MCP tool
+  run_sql_query); a LIMIT the statement already has stays in it.
 
 It parses just enough SQL to do that: comments, string literals and quoted
 identifiers are masked, then keywords are read by position and parenthesis
@@ -276,6 +276,13 @@ def check(
 
     if first not in ROW_RETURNING_STARTS:
         result["limit"]["note"] = f"{first} output is capped by Paradime at {PARADIME_ROW_CAP} rows."
+        if limit_argument:
+            # The tool needs a limit even here, or it applies its own small default.
+            result["limit"].update(applied=True, value=apply_limit)
+            result["warnings"].append(
+                f"run_sql_query runs the statement inside an outer SELECT, so {first} fails through it. "
+                "Query the warehouse's INFORMATION_SCHEMA views instead."
+            )
         return result
 
     if limit_argument:
@@ -320,23 +327,24 @@ def _limit_as_argument(
     apply_limit: int,
     max_limit: int,
 ) -> Dict[str, Any]:
-    """Move the row limit out of the SQL into `limit.value`, for the tool's limit argument."""
+    """Return the row limit as `limit.value` for the tool's limit argument, adding no LIMIT.
+
+    A LIMIT, TOP or FETCH the statement already has stays in the SQL: next to its ORDER BY it
+    decides which rows are kept (a top 10), which a limit applied outside the statement cannot.
+    """
     result["limit"]["applied"] = True
     trailing = _TRAILING_LIMIT.search(clean.rstrip())
-    if trailing:
+    if trailing and int(trailing.group(1)) > max_limit:
         cut = len(clean.rstrip()) - len(trailing.group(0))
-        result["sql"] = statement[:cut].strip()
-        value = min(int(trailing.group(1)), max_limit)
+        result["sql"] = f"{statement[:cut].strip()} LIMIT {max_limit}"
         result["limit"].update(
-            value=value, note=f"Moved LIMIT {trailing.group(1)} out of the SQL. Pass limit {value} to the tool."
+            value=max_limit, note=f"Lowered LIMIT {trailing.group(1)} to {max_limit}. Pass limit {max_limit} to the tool."
         )
+    elif trailing:
+        value = int(trailing.group(1))
+        result["limit"].update(value=value, note=f"Kept the statement's LIMIT {value}. Pass limit {value} to the tool.")
     else:
         result["limit"].update(value=apply_limit, note=f"Pass limit {apply_limit} to the tool.")
-        if _has_top_level_limit(words):
-            result["warnings"].append(
-                "The statement bounds its rows with TOP, FETCH or a LIMIT that is not at the end. "
-                "Remove it and let the tool's limit argument bound the result."
-            )
     if re.search(r"\bSELECT\s+\*", clean, re.IGNORECASE):
         result["warnings"].append("SELECT * reads every column. Name the columns you need.")
     return result
@@ -374,8 +382,8 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser.add_argument(
         "--limit-argument",
         action="store_true",
-        help="Keep LIMIT out of the SQL and return the row limit as limit.value, for a tool that "
-        "takes it as an argument (the Paradime MCP tool run_sql_query).",
+        help="Add no LIMIT and return the row limit as limit.value, for a tool that takes it as an "
+        "argument (the Paradime MCP tool run_sql_query). A LIMIT already in the statement stays.",
     )
     check_parser.add_argument(
         "--allow-write",
