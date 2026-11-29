@@ -1,0 +1,17 @@
+# dbt source definitions generated from warehouse metadata.
+# Replace every value in angle brackets, repeat the table and column blocks as needed,
+# and delete these comment lines.
+version: 2
+
+sources:
+  - name: "<source_name>"          # used as {{ source('<source_name>', '<table_name>') }}
+    description: ""
+    database: "<database_or_project>"
+    schema: "<schema_or_dataset>"
+    tables:
+      - name: "<table_name>"
+        description: ""
+        columns:
+          - name: "<column_name>"
+            description: ""
+            data_type: "<type as the warehouse reports it>"

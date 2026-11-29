@@ -1,0 +1,17 @@
+{
+  "name": "paradime-dino-ai-kit",
+  "owner": {
+    "name": "Paradime"
+  },
+  "metadata": {
+    "description": "Paradime DinoAI Kit: skills and plugins that route data work through Paradime",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "paradime-dino-ai",
+      "source": "plugins/dino-ai",
+      "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents."
+    }
+  ]
+}

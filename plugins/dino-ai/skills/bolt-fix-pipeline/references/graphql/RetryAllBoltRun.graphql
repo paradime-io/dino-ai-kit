@@ -1,0 +1,6 @@
+mutation RetryAllBoltRun($scheduleRunId: Int!) {
+  retryAllBoltRun(scheduleRunId: $scheduleRunId) {
+    ok
+    runId
+  }
+}

@@ -1,0 +1,18 @@
+query BoltCommand($commandId: Int!) {
+  boltCommand(commandId: $commandId) {
+    command
+    startDttm
+    endDttm
+    stdout
+    stderr
+    returnCode
+    scheduleRunId
+    resources {
+      id
+      path
+      available
+      archivedAt
+    }
+    ok
+  }
+}

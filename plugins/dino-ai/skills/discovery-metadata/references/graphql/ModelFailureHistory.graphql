@@ -1,0 +1,16 @@
+query ModelFailureHistory(
+  $environmentSlug: String!
+  $uniqueId: String!
+  $lastRunCount: Int
+) {
+  environment(slug: $environmentSlug) {
+    applied {
+      modelHistoricalRuns(uniqueId: $uniqueId, lastRunCount: $lastRunCount) {
+        runId
+        executeStartedAt
+        status
+        error
+      }
+    }
+  }
+}

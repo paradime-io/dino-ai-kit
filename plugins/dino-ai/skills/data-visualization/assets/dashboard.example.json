@@ -1,0 +1,94 @@
+{
+  "title": "Revenue grew 18% over the last 12 months, led by EMEA",
+  "summary": "Net revenue reached $4.2M in the 12 months to October 2026. EMEA grew fastest; the Americas remain the largest region.",
+  "locale": "en",
+  "kpis": [
+    {
+      "label": "Net revenue, last 12 months (USD)",
+      "dataset": "kpi_summary",
+      "column": "revenue_12m",
+      "format": "currency:USD",
+      "compare": {"column": "revenue_prev_12m", "label": "vs the 12 months before"}
+    },
+    {
+      "label": "Orders, last 12 months",
+      "dataset": "kpi_summary",
+      "column": "orders_12m",
+      "format": "integer"
+    },
+    {
+      "label": "Refund rate, last 12 months",
+      "dataset": "kpi_summary",
+      "column": "refund_rate",
+      "format": "percent"
+    }
+  ],
+  "charts": [
+    {
+      "type": "line",
+      "dataset": "revenue_by_month_region",
+      "title": "EMEA has closed most of the gap to the Americas",
+      "subtitle": "Net revenue, USD per month, January 2025 to October 2026",
+      "x": "month",
+      "y": "revenue",
+      "series": "region",
+      "format": {"y": "currency:USD"}
+    },
+    {
+      "type": "hbar",
+      "dataset": "top_customers",
+      "width": "half",
+      "title": "Two customers bring in a third of top-10 revenue",
+      "subtitle": "Net revenue, USD, January 2025 to October 2026, top 10 customers",
+      "x": "customer",
+      "y": "revenue",
+      "format": {"y": "currency:USD"}
+    },
+    {
+      "type": "bar",
+      "dataset": "order_value_bins",
+      "width": "half",
+      "title": "Most orders are between $60 and $100",
+      "subtitle": "Number of orders by order value in USD 20 bands, January 2025 to October 2026",
+      "x": "bin_floor",
+      "y": "orders",
+      "x_label": "Order value from (USD)",
+      "value_labels": false
+    },
+    {
+      "type": "bar",
+      "dataset": "revenue_by_month_region",
+      "width": "half",
+      "title": "EMEA's share of revenue rose from 30% to 38%",
+      "subtitle": "Share of net revenue by region, monthly, January 2025 to October 2026",
+      "x": "month",
+      "y": "revenue",
+      "series": "region",
+      "normalize": true
+    },
+    {
+      "type": "scatter",
+      "dataset": "discount_vs_margin",
+      "width": "half",
+      "title": "Deeper discounts go with thinner margins",
+      "subtitle": "One point per customer, last 12 months",
+      "x": "discount_pct",
+      "y": "margin_pct",
+      "series": "segment",
+      "label": "customer",
+      "x_label": "Average discount",
+      "y_label": "Gross margin",
+      "format": {"x": "percent", "y": "percent"}
+    },
+    {
+      "type": "table",
+      "dataset": "top_customers",
+      "title": "Top 10 customers by net revenue",
+      "subtitle": "USD, January 2025 to October 2026",
+      "columns": [
+        {"column": "customer", "label": "Customer"},
+        {"column": "revenue", "label": "Net revenue (USD)", "format": "currency:USD"}
+      ]
+    }
+  ]
+}

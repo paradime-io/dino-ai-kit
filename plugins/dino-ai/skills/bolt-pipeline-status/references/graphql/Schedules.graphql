@@ -1,0 +1,21 @@
+query Schedules($first: Int, $after: String) {
+  workspace {
+    boltSchedules(first: $first, after: $after) {
+      totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      edges {
+        node {
+          slug
+          name
+          schedule
+          gitBranch
+          isSuspended
+          triggerOnWebhook
+        }
+      }
+    }
+  }
+}

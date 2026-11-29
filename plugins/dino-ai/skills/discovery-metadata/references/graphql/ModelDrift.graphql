@@ -1,0 +1,32 @@
+query ModelDrift($environmentSlug: String!, $uniqueId: String!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: 1, filter: { uniqueId: $uniqueId }) {
+        edges {
+          node {
+            rawCode
+            materializedType
+            executionInfo {
+              lastRunGeneratedAt
+              executeCompletedAt
+            }
+            ancestors(types: ["source"]) {
+              uniqueId
+              name
+            }
+          }
+        }
+      }
+    }
+    definition {
+      models(first: 1, filter: { uniqueId: $uniqueId }) {
+        edges {
+          node {
+            rawCode
+            materializedType
+          }
+        }
+      }
+    }
+  }
+}

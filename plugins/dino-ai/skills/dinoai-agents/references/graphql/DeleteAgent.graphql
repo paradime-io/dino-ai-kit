@@ -1,0 +1,5 @@
+mutation DeleteAgent($input: DeleteDinoAiAgentDefinitionInput!) {
+  deleteDinoAiAgentDefinition(input: $input) {
+    deletedSlug
+  }
+}

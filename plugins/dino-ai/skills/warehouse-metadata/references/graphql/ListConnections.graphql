@@ -1,0 +1,20 @@
+query ListConnections($scope: ConnectionScope, $first: Int) {
+  workspace {
+    warehouseConnections(scope: $scope, first: $first) {
+      totalCount
+      edges {
+        node {
+          scope
+          connectionId
+          type
+          isDefault
+          name
+          environment {
+            slug
+            type
+          }
+        }
+      }
+    }
+  }
+}

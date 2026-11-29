@@ -1,0 +1,7 @@
+mutation CreateBoltSchedule($schedule: BoltScheduleInput!) {
+  createBoltSchedule(schedule: $schedule) {
+    ok
+    slug
+    name
+  }
+}

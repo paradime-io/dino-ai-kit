@@ -1,0 +1,16 @@
+query AgentIntegrations {
+  workspace {
+    agentIntegrations {
+      edges {
+        node {
+          name
+          displayName
+          status
+          reconnectRequired
+          installUrl
+          installUrlExpiresAt
+        }
+      }
+    }
+  }
+}

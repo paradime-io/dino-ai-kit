@@ -1,0 +1,17 @@
+query listBoltSchedules($offset: Int!, $limit: Int!, $showInactive: Boolean!, $filter: BoltScheduleFilter) {
+  listBoltSchedules(offset: $offset, limit: $limit, showInactive: $showInactive, filter: $filter) {
+    schedules {
+      name
+      slug
+      schedule
+      owner
+      lastRunAt
+      lastRunState
+      nextRunAt
+      source
+      suspended
+      gitBranch
+    }
+    totalCount
+  }
+}

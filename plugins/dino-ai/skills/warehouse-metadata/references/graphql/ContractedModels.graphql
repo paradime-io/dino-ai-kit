@@ -1,0 +1,23 @@
+query ContractedModels($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: $first, filter: { access: "public" }) {
+        edges {
+          node {
+            name
+            version
+            latestVersion
+            contractEnforced
+            constraints
+            catalog {
+              columns {
+                name
+                type
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

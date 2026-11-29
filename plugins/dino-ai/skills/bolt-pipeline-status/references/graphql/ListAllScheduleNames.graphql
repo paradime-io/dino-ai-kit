@@ -1,0 +1,11 @@
+query ListAllScheduleNames {
+  listAllScheduleNames {
+    ok
+    schedules {
+      name
+      slug
+      workspaceName
+      workspaceUid
+    }
+  }
+}

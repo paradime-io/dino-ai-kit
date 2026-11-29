@@ -1,0 +1,14 @@
+# Query results can hold personal or commercial data. They stay out of git
+# unless you decide otherwise: remove the next two lines to commit data/.
+data/*
+!data/.gitkeep
+
+# Copies made by scripts/sync-data.mjs, and the build output. Both contain the data.
+public/data/
+public/queries/
+dist/
+
+node_modules/
+*.tsbuildinfo
+.env
+.env.*

@@ -1,0 +1,14 @@
+mutation SetAgentBudget($input: SetConsumptionBudgetInput!) {
+  setConsumptionBudget(input: $input) {
+    consumptionBudget {
+      scope
+      agentSlug
+      monthlyAllowance
+      updatedAt
+      workspace {
+        uid
+        name
+      }
+    }
+  }
+}

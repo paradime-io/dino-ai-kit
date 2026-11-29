@@ -1,0 +1,25 @@
+query DinoaiAgentRun($id: String!, $after: Int) {
+  dinoaiAgentRun(agentSessionId: $id) {
+    ok
+    agentSessionId
+    status
+    messages {
+      ts
+      role
+      content
+    }
+    steps(after: $after) {
+      index
+      role
+      toolName
+      content
+      truncated
+    }
+    startupSteps {
+      label
+      done
+    }
+    childSessionIds
+    workspaceUid
+  }
+}

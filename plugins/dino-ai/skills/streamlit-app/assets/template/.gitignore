@@ -1,0 +1,9 @@
+# Query results can hold personal or commercial data. They stay out of git
+# unless you decide otherwise: remove the next two lines to commit them.
+data/*
+!data/.gitkeep
+
+.venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml

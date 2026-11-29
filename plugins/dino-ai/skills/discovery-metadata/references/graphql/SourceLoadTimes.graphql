@@ -1,0 +1,16 @@
+query SourceLoadTimes($environmentSlug: String!, $uniqueIds: [String]) {
+  environment(slug: $environmentSlug) {
+    applied {
+      sources(first: 50, filter: { uniqueIds: $uniqueIds }) {
+        edges {
+          node {
+            uniqueId
+            freshness {
+              maxLoadedAt
+            }
+          }
+        }
+      }
+    }
+  }
+}

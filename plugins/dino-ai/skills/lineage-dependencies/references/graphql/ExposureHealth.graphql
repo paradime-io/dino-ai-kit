@@ -1,0 +1,28 @@
+query ExposureHealth($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      exposures(first: $first) {
+        edges {
+          node {
+            name
+            description
+            exposureType
+            maturity
+            ownerName
+            ownerEmail
+            url
+            parents {
+              name
+              resourceType
+            }
+            freshnessStatus
+            runStatus
+            quality
+            isHealthy
+            healthIssues
+          }
+        }
+      }
+    }
+  }
+}

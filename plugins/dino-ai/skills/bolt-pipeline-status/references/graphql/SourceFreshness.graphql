@@ -1,0 +1,25 @@
+query SourceFreshness($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      sources(first: $first, filter: { freshnessChecked: true }) {
+        edges {
+          node {
+            sourceName
+            name
+            identifier
+            loader
+            freshnessConfig
+            freshness {
+              freshnessRunId
+              freshnessStatus
+              maxLoadedAt
+              maxLoadedAtTimeAgoInS
+              snapshottedAt
+              criteria
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+query Agents {
+  workspace {
+    dinoAiAgentDefinitions(first: 50) {
+      totalCount
+      edges {
+        node {
+          slug
+          name
+          source
+          gitPath
+          syncedAt
+          agentsSquad {
+            edges {
+              node {
+                slug
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

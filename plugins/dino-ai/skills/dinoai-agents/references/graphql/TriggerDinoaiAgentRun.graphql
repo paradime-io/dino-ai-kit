@@ -1,0 +1,20 @@
+mutation TriggerDinoaiAgentRun(
+  $agent: String
+  $message: String
+  $slack: DinoAiAgentSlackInput
+  $baseBranch: String
+  $modelFamily: String
+) {
+  triggerDinoaiAgentRun(
+    agent: $agent
+    message: $message
+    slack: $slack
+    baseBranch: $baseBranch
+    modelFamily: $modelFamily
+  ) {
+    ok
+    agentSessionId
+    status
+    warning
+  }
+}

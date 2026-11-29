@@ -1,0 +1,10 @@
+mutation DeploySchedules($input: DeployBoltSchedulesInput!) {
+  deployBoltSchedules(input: $input) {
+    job {
+      id
+      kind
+      status
+      createdAt
+    }
+  }
+}

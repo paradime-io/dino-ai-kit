@@ -1,0 +1,18 @@
+query ModelAncestors($environmentSlug: String!, $uniqueId: String!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: 1, filter: { uniqueId: $uniqueId }) {
+        edges {
+          node {
+            name
+            ancestors(types: ["model", "source", "seed", "snapshot"]) {
+              uniqueId
+              name
+              resourceType
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+query FullLineage($environmentSlug: String!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      lineage {
+        uniqueId
+        name
+        resourceType
+        parentIds
+        publicParentIds
+      }
+    }
+  }
+}

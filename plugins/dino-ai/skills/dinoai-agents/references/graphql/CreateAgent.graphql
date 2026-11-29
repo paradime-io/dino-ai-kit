@@ -1,0 +1,12 @@
+mutation CreateAgent($input: CreateDinoAiAgentDefinitionInput!) {
+  createDinoAiAgentDefinition(input: $input) {
+    dinoAiAgentDefinition {
+      slug
+      name
+      source
+      role
+      goal
+      createdAt
+    }
+  }
+}

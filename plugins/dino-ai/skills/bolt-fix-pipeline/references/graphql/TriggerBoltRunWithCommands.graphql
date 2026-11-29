@@ -1,0 +1,5 @@
+mutation TriggerBoltRun($slug: String, $commands: [String!]) {
+  triggerBoltRun(slug: $slug, commands: $commands) {
+    runId
+  }
+}

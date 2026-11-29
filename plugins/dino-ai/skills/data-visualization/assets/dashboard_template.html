@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<title>{{TITLE}}</title>
+<style>
+:root {
+  --bg: #F6F7F9; --surface: #FFFFFF; --text: #16202A; --muted: #51606E;
+  --grid: #E3E7EC; --border: #D5DBE1;
+  --warn-bg: #FFF4D6; --warn-text: #5C4300; --warn-border: #E0B93B;
+  --series-1: #0072B2; --series-2: #D55E00; --series-3: #009E73; --series-4: #C2639A;
+  --series-other: #6F7C87;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1419; --surface: #182028; --text: #E8EDF2; --muted: #A3B0BD;
+    --grid: #2A3540; --border: #32404D;
+    --warn-bg: #3D2F00; --warn-text: #FFE08A; --warn-border: #8A6D00;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1419; --surface: #182028; --text: #E8EDF2; --muted: #A3B0BD;
+  --grid: #2A3540; --border: #32404D;
+  --warn-bg: #3D2F00; --warn-text: #FFE08A; --warn-border: #8A6D00;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+header.page { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+h1 { font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.9rem); line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+.summary { margin: 0 0 6px; max-width: 70ch; }
+.stamp { margin: 0; color: var(--muted); font-size: 0.87rem; }
+button.theme {
+  flex: none; font: inherit; font-size: 0.85rem; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+button.theme:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.banner {
+  margin: 16px 0 0; padding: 10px 12px; border-radius: 6px; font-size: 0.9rem;
+  background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border);
+}
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: 20px 0 0; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.kpi .label { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.kpi .value { font-size: 1.9rem; font-weight: 650; line-height: 1.15; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.kpi .delta, .kpi .note { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 0; }
+.card { grid-column: span 2; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+.card.half { grid-column: span 1; }
+@media (max-width: 760px) { .card.half { grid-column: span 2; } }
+.card h2 { font-size: 1.05rem; line-height: 1.3; margin: 0; }
+.card .subtitle { color: var(--muted); font-size: 0.87rem; margin: 2px 0 10px; }
+.card .note { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.plot { position: relative; height: 300px; }
+.empty { display: grid; place-items: center; min-height: 120px; color: var(--muted); border: 1px dashed var(--border); border-radius: 6px; padding: 16px; text-align: center; }
+.flag { display: inline-block; margin: 0 0 8px; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+details { margin-top: 10px; font-size: 0.87rem; }
+summary { cursor: pointer; color: var(--muted); }
+.scroll { overflow-x: auto; max-height: 360px; overflow-y: auto; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.87rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+td.num, th.num { text-align: right; }
+footer.data { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 0.87rem; }
+footer.data h2 { font-size: 1rem; margin: 0 0 4px; }
+footer.data p { margin: 0 0 8px; color: var(--muted); }
+footer.data .dataset { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-top: 8px; }
+footer.data .dataset h3 { font-size: 0.92rem; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+footer.data .facts { color: var(--muted); margin: 2px 0 0; }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--grid); border-radius: 6px; overflow-x: auto; font: 0.82rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+noscript p { padding: 12px; }
+@media print { button.theme { display: none; } .card, .kpi { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main id="app"><noscript><p>This dashboard needs JavaScript to draw its charts.</p></noscript></main>
+<script type="application/json" id="dashboard-data">{{PAYLOAD_JSON}}</script>
+<script src="{{CHART_LIB_URL}}" integrity="{{CHART_LIB_SRI}}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script id="dashboard-app">
+(function () {
+  'use strict';
+
+  // The data block is JSON, not script: it is parsed, never executed. Everything
+  // below writes text with textContent or draws on a canvas, so a value from a
+  // CSV can never become markup. Do not add innerHTML to this file.
+  var payload = JSON.parse(document.getElementById('dashboard-data').textContent);
+  var spec = payload.spec;
+  var datasets = payload.datasets;
+  var locale = spec.locale || 'en';
+  var root = document.documentElement;
+  var app = document.getElementById('app');
+  var hasChartLib = typeof window.Chart === 'function';
+  var liveCharts = [];
+  var SERIES_VARS = ['--series-1', '--series-2', '--series-3', '--series-4'];
+  var OTHER_NAMES = { 'other': true, 'others': true, 'all other': true, 'all others': true };
+
+  function el(tag, props) {
+    var node = document.createElement(tag);
+    var i, key, child;
+    if (props) {
+      for (key in props) {
+        if (!Object.prototype.hasOwnProperty.call(props, key)) continue;
+        if (key === 'class') node.className = props[key];
+        else if (key === 'text') node.textContent = props[key];
+        else node.setAttribute(key, props[key]);
+      }
+    }
+    for (i = 2; i < arguments.length; i++) {
+      child = arguments[i];
+      if (child === null || child === undefined || child === false) continue;
+      node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+    }
+    return node;
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(root).getPropertyValue(name).trim();
+  }
+
+  // ---------- formatting ----------
+
+  function parseFormat(format) {
+    var parts = String(format || 'number').split(':');
+    return { kind: parts[0], arg: parts[1] };
+  }
+
+  function numberFormatter(format, compact) {
+    var f = parseFormat(format);
+    var options = { maximumFractionDigits: 2 };
+    var scale = 1;
+    if (f.kind === 'integer') options = { maximumFractionDigits: 0 };
+    else if (f.kind === 'number' && f.arg !== undefined) {
+      options = { minimumFractionDigits: Number(f.arg), maximumFractionDigits: Number(f.arg) };
+    } else if (f.kind === 'compact') options = { notation: 'compact', maximumFractionDigits: 1 };
+    else if (f.kind === 'currency') {
+      options = { style: 'currency', currency: f.arg || 'USD', maximumFractionDigits: 0 };
+    } else if (f.kind === 'percent') options = { style: 'percent', maximumFractionDigits: 1 };
+    else if (f.kind === 'percent-whole') { options = { style: 'percent', maximumFractionDigits: 1 }; scale = 0.01; }
+    if (compact && f.kind !== 'percent' && f.kind !== 'percent-whole') {
+      options.notation = 'compact';
+      options.maximumFractionDigits = 1;
+      delete options.minimumFractionDigits;
+    }
+    var intl;
+    try { intl = new Intl.NumberFormat(locale, options); }
+    catch (error) { intl = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }); }
+    return function (value) {
+      if (value === null || value === undefined || value === '' || (typeof value === 'number' && !isFinite(value))) return '–';
+      if (typeof value !== 'number') return String(value);
+      return intl.format(value * scale);
+    };
+  }
+
+  // Dates are read and shown in UTC so a day never shifts with the viewer's time zone.
+  function parseDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(String(value));
+    if (!m) return null;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+  }
+
+  function dateFormatter(kind) {
+    var day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    var month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    var time = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' });
+    return function (value) {
+      if (value === null || value === undefined || value === '') return '–';
+      var d = parseDate(value);
+      if (!d) return String(value);
+      if (kind === 'year') return String(d.getUTCFullYear());
+      if (kind === 'quarter') return 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear();
+      if (kind === 'month') return month.format(d);
+      if (kind === 'datetime') return time.format(d) + ' UTC';
+      return day.format(d);
+    };
+  }
+
+  var DATE_KINDS = { day: true, month: true, quarter: true, year: true, datetime: true };
+
+  // Pick a formatter for a column: an explicit format wins, then the column type.
+  function columnFormatter(dataset, column, format, compact) {
+    var type = columnType(dataset, column);
+    var kind = parseFormat(format).kind;
+    if (format && DATE_KINDS[kind]) return dateFormatter(kind);
+    if (type === 'date' || type === 'datetime') {
+      if (type === 'datetime') return dateFormatter('datetime');
+      var values = columnValues(dataset, column);
+      var monthly = values.length > 0 && values.every(function (v) { return v === null || /^\d{4}-\d{2}-01/.test(String(v)); });
+      return dateFormatter(monthly ? 'month' : 'day');
+    }
+    if (type === 'integer' || type === 'number') return numberFormatter(format || (type === 'integer' ? 'integer' : 'number'), compact);
+    if (type === 'boolean') return function (v) { return v === null || v === undefined ? '–' : (v ? 'Yes' : 'No'); };
+    return function (v) { return v === null || v === undefined || v === '' ? '–' : String(v); };
+  }
+
+  // ---------- data access ----------
+
+  function columnIndex(dataset, column) {
+    for (var i = 0; i < dataset.columns.length; i++) if (dataset.columns[i].name === column) return i;
+    return -1;
+  }
+  function columnType(dataset, column) {
+    var i = columnIndex(dataset, column);
+    return i < 0 ? 'string' : dataset.columns[i].type;
+  }
+  function columnValues(dataset, column) {
+    var i = columnIndex(dataset, column);
+    return dataset.rows.map(function (row) { return row[i]; });
+  }
+  function isNumeric(dataset, column) {
+    var t = columnType(dataset, column);
+    return t === 'integer' || t === 'number';
+  }
+  function isTruncated(dataset) {
+    return Boolean(dataset.truncated) || (dataset.row_limit && dataset.rows.length >= dataset.row_limit);
+  }
+
+  function aggregate(values, how) {
+    var nums = values.filter(function (v) { return typeof v === 'number' && isFinite(v); });
+    if (how === 'count') return values.length;
+    if (!nums.length) return null;
+    if (how === 'first') return nums[0];
+    if (how === 'last') return nums[nums.length - 1];
+    if (how === 'min') return Math.min.apply(null, nums);
+    if (how === 'max') return Math.max.apply(null, nums);
+    var total = nums.reduce(function (a, b) { return a + b; }, 0);
+    return how === 'avg' ? total / nums.length : total;
+  }
+
+  // Turn long rows (x, series, y) into one array of values per series.
+  function pivot(dataset, chart) {
+    var xi = columnIndex(dataset, chart.x);
+    var measures = Array.isArray(chart.y) ? chart.y : [chart.y];
+    var si = chart.series ? columnIndex(dataset, chart.series) : -1;
+    var xKeys = [], xSeen = {}, names = [], cells = {};
+    dataset.rows.forEach(function (row) {
+      var xKey = String(row[xi]);
+      if (!Object.prototype.hasOwnProperty.call(xSeen, xKey)) { xSeen[xKey] = row[xi]; xKeys.push(xKey); }
+      measures.forEach(function (measure) {
+        var name = si >= 0 ? String(row[si] === null ? '(blank)' : row[si]) : (chart.labels && chart.labels[measure]) || measure;
+        var value = row[columnIndex(dataset, measure)];
+        if (names.indexOf(name) < 0) names.push(name);
+        if (typeof value !== 'number') return;
+        var key = name + '\u0000' + xKey;
+        cells[key] = (cells[key] || 0) + value;
+      });
+    });
+    var xType = columnType(dataset, chart.x);
+    if (xType === 'date' || xType === 'datetime' || xType === 'integer' || xType === 'number') {
+      xKeys.sort(function (a, b) {
+        var va = xSeen[a], vb = xSeen[b];
+        return va < vb ? -1 : va > vb ? 1 : 0;
+      });
+    }
+    var series = names.map(function (name) {
+      return {
+        name: name,
+        values: xKeys.map(function (xKey) {
+          var key = name + '\u0000' + xKey;
+          return Object.prototype.hasOwnProperty.call(cells, key) ? cells[key] : null;
+        })
+      };
+    });
+    if (chart.sort === 'value' || chart.sort === '-value') {
+      var order = xKeys.map(function (_, i) { return i; });
+      var totals = xKeys.map(function (_, i) {
+        return series.reduce(function (sum, s) { return sum + (s.values[i] || 0); }, 0);
+      });
+      order.sort(function (a, b) { return chart.sort === 'value' ? totals[a] - totals[b] : totals[b] - totals[a]; });
+      xKeys = order.map(function (i) { return xKeys[i]; });
+      series.forEach(function (s) { s.values = order.map(function (i) { return s.values[i]; }); });
+    }
+    if (chart.normalize) {
+      xKeys.forEach(function (_, i) {
+        var total = series.reduce(function (sum, s) { return sum + (s.values[i] || 0); }, 0);
+        series.forEach(function (s) { s.values[i] = total ? (s.values[i] || 0) / total : null; });
+      });
+    }
+    return { xValues: xKeys.map(function (k) { return xSeen[k]; }), series: series };
+  }
+
+  function seriesColors(names) {
+    var next = 0;
+    return names.map(function (name) {
+      if (OTHER_NAMES[String(name).toLowerCase()]) return cssVar('--series-other');
+      var color = next < SERIES_VARS.length ? cssVar(SERIES_VARS[next]) : cssVar('--series-other');
+      next += 1;
+      return color;
+    });
+  }
+
+  // ---------- canvas plugins: labels on the marks instead of a legend ----------
+
+  function fontSpec(size, weight) {
+    return (weight || '400') + ' ' + size + 'px ' + getComputedStyle(document.body).fontFamily;
+  }
+  function textWidth(text, size) {
+    var ctx = textWidth.ctx || (textWidth.ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = fontSpec(size);
+    return ctx.measureText(text).width;
+  }
+
+  var endLabels = {
+    id: 'endLabels',
+    afterDatasetsDraw: function (chart, args, options) {
+      if (!options || !options.enabled) return;
+      var ctx = chart.ctx, items = [], gap = 15;
+      chart.data.datasets.forEach(function (ds, i) {
+        var meta = chart.getDatasetMeta(i);
+        for (var k = meta.data.length - 1; k >= 0; k--) {
+          if (ds.data[k] !== null && ds.data[k] !== undefined) {
+            items.push({ x: meta.data[k].x, y: meta.data[k].y, text: ds.label, color: ds.borderColor });
+            break;
+          }
+        }
+      });
+      items.sort(function (a, b) { return a.y - b.y; });
+      var i;
+      for (i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < gap) items[i].y = items[i - 1].y + gap;
+      for (i = items.length - 1; i >= 0; i--) {
+        var lowest = chart.chartArea.bottom - (items.length - 1 - i) * gap;
+        if (items[i].y > lowest) items[i].y = lowest;
+      }
+      ctx.save();
+      ctx.font = fontSpec(12);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      items.forEach(function (item) {
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.arc(item.x + 11, item.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = options.textColor;
+        ctx.fillText(item.text, item.x + 19, item.y);
+      });
+      ctx.restore();
+    }
+  };
+
+  var valueLabels = {
+    id: 'valueLabels',
+    afterDatasetsDraw: function (chart, args, options) {
+      if (!options || !options.enabled) return;
+      var ctx = chart.ctx, horizontal = chart.options.indexAxis === 'y';
+      var meta = chart.getDatasetMeta(0), data = chart.data.datasets[0].data;
+      ctx.save();
+      ctx.font = fontSpec(12);
+      ctx.fillStyle = options.textColor;
+      meta.data.forEach(function (bar, i) {
+        var value = data[i];
+        if (value === null || value === undefined) return;
+        var text = options.format(value);
+        if (horizontal) {
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = value < 0 ? 'right' : 'left';
+          ctx.fillText(text, bar.x + (value < 0 ? -6 : 6), bar.y);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = value < 0 ? 'top' : 'bottom';
+          ctx.fillText(text, bar.x, bar.y + (value < 0 ? 5 : -5));
+        }
+      });
+      ctx.restore();
+    }
+  };
+
+  // ---------- chart builders ----------
+
+  function shorten(text, max) {
+    text = String(text);
+    return text.length > max ? text.slice(0, max - 1) + '…' : text;
+  }
+
+  function baseOptions(text, muted, grid) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: 'nearest', intersect: false },
+      layout: { padding: { top: 8, right: 8 } },
+      plugins: {
+        legend: { display: false, position: 'top', align: 'start', labels: { color: text, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+        tooltip: { enabled: true },
+        endLabels: { enabled: false, textColor: text },
+        valueLabels: { enabled: false, textColor: text }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: grid }, ticks: { color: muted, maxRotation: 0, autoSkipPadding: 12 } },
+        y: { grid: { color: grid }, border: { display: false }, ticks: { color: muted, maxTicksLimit: 6 } }
+      }
+    };
+  }
+
+  function axisTitle(options, axis, label, color) {
+    if (label) options.scales[axis].title = { display: true, text: label, color: color };
+  }
+
+  function buildCartesian(chart, dataset, canvas, holder) {
+    var text = cssVar('--text'), muted = cssVar('--muted'), grid = cssVar('--grid');
+    var data = pivot(dataset, chart);
+    var names = data.series.map(function (s) { return s.name; });
+    var colors = seriesColors(names);
+    var isLine = chart.type === 'line' || chart.type === 'area';
+    var horizontal = chart.type === 'hbar';
+    var stacked = chart.type === 'area' || Boolean(chart.stacked) || Boolean(chart.normalize);
+    var valueFormat = chart.normalize ? 'percent' : (chart.format && chart.format.y);
+    var firstMeasure = Array.isArray(chart.y) ? chart.y[0] : chart.y;
+    var valueType = columnType(dataset, firstMeasure);
+    var formatValue = numberFormatter(valueFormat || (valueType === 'integer' ? 'integer' : 'number'));
+    var formatTick = numberFormatter(valueFormat || 'number', true);
+    var formatX = columnFormatter(dataset, chart.x, chart.format && chart.format.x);
+    var labels = data.xValues.map(formatX);
+    var options = baseOptions(text, muted, grid);
+    var valueAxis = horizontal ? 'x' : 'y';
+    var categoryAxis = horizontal ? 'y' : 'x';
+
+    if (horizontal) {
+      // Category names are cut shorter on a narrow screen so the bars keep most of the width.
+      var labelLength = holder.clientWidth < 420 ? 16 : 28;
+      options.indexAxis = 'y';
+      options.scales.x.grid = { color: grid };
+      options.scales.x.border = { display: false };
+      options.scales.y.grid = { display: false };
+      options.scales.y.border = { color: grid };
+      options.scales.y.ticks = { color: text, autoSkip: false, callback: function (value) { return shorten(labels[value], labelLength); } };
+      holder.style.height = Math.max(160, labels.length * (data.series.length > 1 && !stacked ? 18 * data.series.length + 12 : 30) + 56) + 'px';
+    }
+    options.scales[valueAxis].ticks.callback = function (value) { return formatTick(value); };
+    options.scales[valueAxis].ticks.color = muted;
+    options.scales[valueAxis].ticks.maxTicksLimit = 6;
+    options.scales[valueAxis].beginAtZero = isLine ? Boolean(chart.zero) || chart.type === 'area' : true;
+    if (chart.normalize) options.scales[valueAxis].max = 1;
+    options.scales.x.stacked = stacked;
+    options.scales.y.stacked = stacked;
+    axisTitle(options, categoryAxis, chart.x_label, muted);
+    axisTitle(options, valueAxis, chart.y_label, muted);
+
+    options.plugins.tooltip.callbacks = {
+      label: function (item) {
+        return item.dataset.label + ': ' + formatValue(item.raw);
+      }
+    };
+
+    var multi = data.series.length > 1;
+    if (isLine && chart.type === 'line') {
+      // Name each line at its right-hand end; a legend makes the reader look twice.
+      options.plugins.endLabels.enabled = multi;
+      if (multi) {
+        var widest = Math.max.apply(null, names.map(function (n) { return textWidth(n, 12); }));
+        options.layout.padding.right = Math.ceil(widest) + 26;
+      }
+    } else if (multi) {
+      options.plugins.legend.display = true;
+    }
+    if (!isLine && !multi && labels.length <= 15 && chart.value_labels !== false) {
+      options.plugins.valueLabels.enabled = true;
+      options.plugins.valueLabels.format = formatValue;
+      var widestValue = Math.max.apply(null, data.series[0].values.map(function (v) { return textWidth(formatValue(v), 12); }).concat([0]));
+      if (horizontal) options.layout.padding.right = Math.ceil(widestValue) + 12;
+      else options.layout.padding.top = 22;
+      // The bars carry their values, so the value axis would say everything twice.
+      options.scales[valueAxis].ticks.display = false;
+      options.scales[valueAxis].grid = { display: false };
+    }
+
+    var chartDatasets = data.series.map(function (s, i) {
+      var base = { label: s.name, data: s.values, borderColor: colors[i], backgroundColor: colors[i] };
+      if (isLine) {
+        base.borderWidth = 2;
+        base.pointRadius = labels.length <= 24 ? 2.5 : 0;
+        base.pointHoverRadius = 4;
+        base.tension = 0;
+        base.spanGaps = false;
+        base.fill = chart.type === 'area' ? (i === 0 ? 'origin' : '-1') : false;
+        if (chart.type === 'area') base.backgroundColor = colors[i] + 'CC';
+      } else {
+        base.borderWidth = 0;
+        base.borderRadius = 2;
+        base.maxBarThickness = 44;
+        if (stacked) { base.borderColor = cssVar('--surface'); base.borderWidth = 1; }
+      }
+      return base;
+    });
+
+    liveCharts.push(new window.Chart(canvas, {
+      type: isLine ? 'line' : 'bar',
+      data: { labels: labels, datasets: chartDatasets },
+      options: options,
+      plugins: [endLabels, valueLabels]
+    }));
+  }
+
+  function buildScatter(chart, dataset, canvas) {
+    var text = cssVar('--text'), muted = cssVar('--muted'), grid = cssVar('--grid');
+    var xi = columnIndex(dataset, chart.x), yi = columnIndex(dataset, chart.y);
+    var si = chart.series ? columnIndex(dataset, chart.series) : -1;
+    var li = chart.label ? columnIndex(dataset, chart.label) : -1;
+    var groups = {}, names = [];
+    dataset.rows.forEach(function (row) {
+      if (typeof row[xi] !== 'number' || typeof row[yi] !== 'number') return;
+      var name = si >= 0 ? String(row[si] === null ? '(blank)' : row[si]) : '';
+      if (!groups[name]) { groups[name] = []; names.push(name); }
+      groups[name].push({ x: row[xi], y: row[yi], label: li >= 0 ? String(row[li]) : '' });
+    });
+    var colors = seriesColors(names);
+    var fx = numberFormatter((chart.format && chart.format.x) || 'number');
+    var fy = numberFormatter((chart.format && chart.format.y) || 'number');
+    var tx = numberFormatter((chart.format && chart.format.x) || 'number', true);
+    var ty = numberFormatter((chart.format && chart.format.y) || 'number', true);
+    var options = baseOptions(text, muted, grid);
+    options.interaction = { mode: 'nearest', intersect: true };
+    options.scales.x.grid = { color: grid };
+    options.scales.x.ticks.callback = function (value) { return tx(value); };
+    options.scales.y.ticks.callback = function (value) { return ty(value); };
+    axisTitle(options, 'x', chart.x_label || chart.x, muted);
+    axisTitle(options, 'y', chart.y_label || chart.y, muted);
+    options.plugins.legend.display = names.length > 1;
+    options.plugins.tooltip.callbacks = {
+      label: function (item) {
+        var point = item.raw;
+        var head = point.label || item.dataset.label;
+        return (head ? head + ': ' : '') + fx(point.x) + ', ' + fy(point.y);
+      }
+    };
+    liveCharts.push(new window.Chart(canvas, {
+      type: 'scatter',
+      data: {
+        datasets: names.map(function (name, i) {
+          return { label: name, data: groups[name], backgroundColor: colors[i] + 'B3', borderColor: colors[i], borderWidth: 1, pointRadius: 4, pointHoverRadius: 6 };
+        })
+      },
+      options: options
+    }));
+  }
+
+  // ---------- tables ----------
+
+  function buildTable(headers, rows, numericFlags) {
+    var thead = el('thead', null, el('tr'));
+    headers.forEach(function (h, i) {
+      thead.firstChild.appendChild(el('th', { scope: 'col', class: numericFlags[i] ? 'num' : '', text: h }));
+    });
+    var tbody = el('tbody');
+    rows.forEach(function (row) {
+      var tr = el('tr');
+      row.forEach(function (cell, i) { tr.appendChild(el('td', { class: numericFlags[i] ? 'num' : '', text: cell })); });
+      tbody.appendChild(tr);
+    });
+    return el('div', { class: 'scroll', tabindex: '0' }, el('table', null, thead, tbody));
+  }
+
+  function tableForColumns(dataset, columns, limit) {
+    var defs = columns.map(function (c) { return typeof c === 'string' ? { column: c } : c; });
+    var formatters = defs.map(function (d) { return columnFormatter(dataset, d.column, d.format); });
+    var indexes = defs.map(function (d) { return columnIndex(dataset, d.column); });
+    var rows = dataset.rows.slice(0, limit).map(function (row) {
+      return indexes.map(function (index, i) { return formatters[i](row[index]); });
+    });
+    return buildTable(
+      defs.map(function (d) { return d.label || d.column; }),
+      rows,
+      defs.map(function (d) { return isNumeric(dataset, d.column); })
+    );
+  }
+
+  function tableForChart(chart, dataset) {
+    if (chart.type === 'scatter') {
+      var columns = [chart.label, chart.series, chart.x, chart.y].filter(Boolean);
+      return tableForColumns(dataset, columns, 200);
+    }
+    var data = pivot(dataset, chart);
+    var formatX = columnFormatter(dataset, chart.x, chart.format && chart.format.x);
+    var formatValue = numberFormatter(chart.normalize ? 'percent' : (chart.format && chart.format.y) || 'number');
+    var rows = data.xValues.slice(0, 200).map(function (x, i) {
+      return [formatX(x)].concat(data.series.map(function (s) { return formatValue(s.values[i]); }));
+    });
+    return buildTable(
+      [chart.x_label || chart.x].concat(data.series.map(function (s) { return s.name; })),
+      rows,
+      [false].concat(data.series.map(function () { return true; }))
+    );
+  }
+
+  // ---------- page ----------
+
+  function stampText() {
+    var times = Object.keys(datasets).map(function (name) { return datasets[name].fetched_at; }).filter(Boolean).sort();
+    if (!times.length) return 'Data snapshot. Fetch time not recorded.';
+    var format = dateFormatter('datetime');
+    if (times[0] === times[times.length - 1]) return 'Data as of ' + format(times[0]);
+    return 'Data as of ' + format(times[0]) + ' (oldest dataset) to ' + format(times[times.length - 1]);
+  }
+
+  function renderKpi(kpi) {
+    var dataset = datasets[kpi.dataset];
+    var how = kpi.agg || 'sum';
+    var value = aggregate(columnValues(dataset, kpi.column), how);
+    var format = numberFormatter(kpi.format || (columnType(dataset, kpi.column) === 'integer' ? 'integer' : 'number'));
+    var card = el('div', { class: 'kpi' },
+      el('p', { class: 'label', text: kpi.label }),
+      el('p', { class: 'value', text: dataset.rows.length ? format(value) : 'No data' }));
+    if (kpi.compare && kpi.compare.column && dataset.rows.length) {
+      var before = aggregate(columnValues(dataset, kpi.compare.column), how);
+      if (typeof value === 'number' && typeof before === 'number' && before !== 0) {
+        var change = (value - before) / Math.abs(before);
+        var sign = change > 0 ? '▲ +' : change < 0 ? '▼ −' : '';
+        var pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(Math.abs(change));
+        card.appendChild(el('p', { class: 'delta', text: sign + pct + ' ' + (kpi.compare.label || 'vs comparison') }));
+      }
+    }
+    if (kpi.note) card.appendChild(el('p', { class: 'note', text: kpi.note }));
+    if (isTruncated(dataset)) card.appendChild(el('p', { class: 'note', text: 'Based on a truncated result.' }));
+    return card;
+  }
+
+  function renderChart(chart, index) {
+    var dataset = datasets[chart.dataset];
+    var card = el('section', { class: 'card' + (chart.width === 'half' ? ' half' : ''), 'aria-labelledby': 'chart-title-' + index },
+      el('h2', { id: 'chart-title-' + index, text: chart.title }),
+      el('p', { class: 'subtitle', text: chart.subtitle }));
+    if (isTruncated(dataset)) {
+      card.appendChild(el('p', { class: 'flag', text: 'Incomplete: the query hit the ' + dataset.row_limit + '-row limit, so some rows are missing.' }));
+    }
+    if (!dataset.rows.length) {
+      card.appendChild(el('div', { class: 'empty', text: 'The query returned no rows.' }));
+      return card;
+    }
+    if (chart.type === 'table') {
+      var limit = chart.limit || 25;
+      var columns = chart.columns || dataset.columns.map(function (c) { return c.name; });
+      card.appendChild(tableForColumns(dataset, columns, limit));
+      if (dataset.rows.length > limit) {
+        card.appendChild(el('p', { class: 'note', text: 'Showing the first ' + limit + ' of ' + dataset.rows.length + ' rows.' }));
+      }
+    } else {
+      var details = el('details', null, el('summary', { text: 'View the data behind this chart' }), tableForChart(chart, dataset));
+      if (hasChartLib) {
+        var holder = el('div', { class: 'plot' });
+        var canvas = el('canvas', { role: 'img', 'aria-label': chart.title + '. ' + chart.subtitle + '. The same data is in the table below the chart.' });
+        holder.appendChild(canvas);
+        card.appendChild(holder);
+        try {
+          if (chart.type === 'scatter') buildScatter(chart, dataset, canvas);
+          else buildCartesian(chart, dataset, canvas, holder);
+        } catch (error) {
+          holder.replaceWith(el('div', { class: 'empty', text: 'This chart could not be drawn: ' + error.message }));
+          details.setAttribute('open', '');
+        }
+      } else {
+        details.setAttribute('open', '');
+      }
+      card.appendChild(details);
+    }
+    if (chart.note) card.appendChild(el('p', { class: 'note', text: chart.note }));
+    return card;
+  }
+
+  function renderFooter() {
+    var footer = el('footer', { class: 'data' },
+      el('h2', { text: 'Data' }),
+      el('p', { text: 'This page is a snapshot. It holds the query results below and does not connect to the warehouse. To update it, re-run the saved queries through Paradime and rebuild the page.' }));
+    var format = dateFormatter('datetime');
+    Object.keys(datasets).forEach(function (name) {
+      var d = datasets[name];
+      var facts = [
+        d.rows.length + (d.rows.length === 1 ? ' row' : ' rows'),
+        'fetched ' + (d.fetched_at ? format(d.fetched_at) : 'at an unrecorded time'),
+        d.backend ? 'through Paradime (' + d.backend + ')' : 'through Paradime',
+        d.row_limit ? 'row limit ' + d.row_limit : null,
+        isTruncated(d) ? 'TRUNCATED at the row limit' : null
+      ].filter(Boolean).join(' · ');
+      footer.appendChild(el('div', { class: 'dataset' },
+        el('h3', { text: name }),
+        el('p', { class: 'facts', text: facts }),
+        el('details', null, el('summary', { text: 'SQL' }), el('pre', { text: d.sql || 'SQL not recorded.' }))));
+    });
+    footer.appendChild(el('p', { class: 'facts', text: 'Page built ' + format(payload.built_at) + '.' }));
+    return footer;
+  }
+
+  function render() {
+    liveCharts.forEach(function (chart) { chart.destroy(); });
+    liveCharts = [];
+    app.textContent = '';
+
+    var themeButton = el('button', { class: 'theme', type: 'button', text: 'Switch theme' });
+    themeButton.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      render();
+    });
+    var heading = el('div', null, el('h1', { text: spec.title }));
+    if (spec.summary) heading.appendChild(el('p', { class: 'summary', text: spec.summary }));
+    heading.appendChild(el('p', { class: 'stamp', text: stampText() }));
+    app.appendChild(el('header', { class: 'page' }, heading, themeButton));
+
+    var truncated = Object.keys(datasets).filter(function (name) { return isTruncated(datasets[name]); });
+    if (truncated.length) {
+      app.appendChild(el('p', { class: 'banner', role: 'status', text: 'Incomplete data: ' + truncated.join(', ') + ' reached the row limit, so totals and rankings built on ' + (truncated.length === 1 ? 'it' : 'them') + ' may be wrong.' }));
+    }
+    if (!hasChartLib) {
+      app.appendChild(el('p', { class: 'banner', role: 'status', text: 'The chart library could not be loaded (offline or blocked), so the data is shown as tables.' }));
+    }
+    if (spec.kpis && spec.kpis.length) {
+      var kpis = el('section', { class: 'kpis', 'aria-label': 'Key figures' });
+      spec.kpis.forEach(function (kpi) { kpis.appendChild(renderKpi(kpi)); });
+      app.appendChild(kpis);
+    }
+    if (spec.charts && spec.charts.length) {
+      var grid = el('div', { class: 'grid' });
+      spec.charts.forEach(function (chart, i) { grid.appendChild(renderChart(chart, i)); });
+      app.appendChild(grid);
+    }
+    app.appendChild(renderFooter());
+  }
+
+  if (hasChartLib) {
+    window.Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    window.Chart.defaults.font.size = 12;
+  }
+  render();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+    if (!root.getAttribute('data-theme')) render();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+# Bolt schedule template (Paradime "schedules as code").
+#
+# Where this goes in the dbt repository, next to dbt_project.yml:
+#   .bolt/<team>/<file>.yaml      recommended: any .yaml/.yml file at any depth under .bolt/
+#   paradime_schedules.yml        legacy single file, still supported
+# Both can exist together; Paradime merges them. A schedule's `name` must be
+# unique across all of these files, and one schedule cannot be split across files.
+#
+# Paradime reads these files only from the deploy branch (the repository's default
+# branch unless a custom deployment branch is set in Bolt), every 10 minutes or
+# when someone clicks "Parse Schedules" in Bolt.
+#
+# Validate before committing:  paradime bolt verify --path .
+# (it rewrites files in place to add a `slug` to any schedule that has none).
+#
+# Delete every block you do not need. Lines starting with "# " followed by a key
+# are optional settings: remove the "# " to use them.
+
+schedules:
+  - name: daily build                    # Required. Label shown in the Bolt UI. Can be renamed later.
+    slug: daily-build                    # Identifier used by the API, CLI, webhooks and other schedules.
+                                         # Lowercase letters, numbers and single hyphens; starts and ends
+                                         # with a letter or number; 80 characters or fewer; unique in the
+                                         # workspace. Set it before the first deploy and never change it:
+                                         # a changed slug deploys as a new schedule. Leave the line out
+                                         # to have `paradime bolt verify` mint a random one.
+    description: "Builds and tests the whole project every morning"
+    owner_email: owner@example.com       # Required.
+    environment: production              # Required. Slug of a Bolt environment (Settings > Environments).
+                                         # It decides the warehouse connection and target.
+    git_branch: main                     # Branch the run checks out.
+
+    # --- When it runs: `schedule` is required. A cron expression, or 'OFF'. ---
+    schedule: '0 6 * * *'                # Standard 5-field cron. 0 and 7 both mean Sunday.
+    timezone: UTC                        # Defaults to UTC. Must be a name from the docs' timezone list.
+
+    # Run after another schedule finishes (use with schedule: 'OFF'):
+    # run_after:
+    #   schedule: other-schedule-slug    # Slug or name. It must already be a deployed schedule.
+    #   "on": [passed]                   # passed, failed or both. Defaults to [passed]. Keep the quotes.
+    #   workspace: other-workspace-name  # Optional. Defaults to this workspace.
+    # (`schedule_trigger` is the older spelling of the same thing. Use one, not both.)
+
+    # Run when a pull request is merged into git_branch (use with schedule: 'OFF').
+    # Needs the Paradime GitHub App or the GitLab connection.
+    # trigger_on_merge: true
+    # concurrency: parallel              # parallel (default) or queue. queue is allowed only with
+    #                                    # trigger_on_merge: true and runs merges one at a time.
+
+    # Run when an external tool calls one of the schedule's Trigger URLs. This only
+    # declares the trigger: create the URL and its secret in Bolt after deploying.
+    # trigger_on_webhook: true
+
+    # Run on every opened pull request (Turbo CI; use with schedule: 'OFF'):
+    # turbo_ci:
+    #   enabled: true
+    #   deferred_schedule_slug: daily-build   # or defer_environment_slug: production (one, never both)
+    #   successful_run_only: true
+
+    # Manual or API only: set schedule: 'OFF' and none of the triggers above.
+
+    # suspended: true                    # Deploy the schedule paused.
+
+    # --- What it runs: required. Commands run in order. ---
+    # `dbt deps` runs automatically at the start of every run; do not add it.
+    # $NAME in a command is replaced with a Bolt environment variable at run time;
+    # keep a space before it (`--select $NAME`).
+    commands:
+      - dbt source freshness
+      - dbt build
+      # A command with its own failure rule (exactly these two keys):
+      # - command: "dbt test"
+      #   continue_on_error: true
+
+    # By default a failed command skips the commands after it. true keeps going;
+    # the run is still reported as failed.
+    # continue_on_error: false
+
+    # --- Compare against an earlier run (state:modified+, source_status:fresher+, result:error+) ---
+    # deferred_schedule:
+    #   enabled: true
+    #   deferred_schedule_slug: daily-build   # May be this schedule itself.
+    #   # defer_environment_slug: production  # Or an environment instead (one, never both).
+    #   successful_run_only: true
+
+    # --- Environment variables for this schedule only ---
+    # env_overrides:
+    #   - key: DBT_TARGET                # Letters, digits, underscores; cannot start with a digit.
+    #     value: prod                    # No whitespace. ${OTHER_VAR} copies a Bolt-level variable.
+
+    # --- Alerts ---
+    sla_minutes: 60                      # Integer, 1 or more. An `sla` alert fires when a run is
+                                         # still going after this many minutes.
+    notifications:
+      emails:
+        - address: owner@example.com
+          events: [failed, sla]          # Any of: passed, failed, sla. At least one.
+      # slack_channels:                  # Needs the Slack integration.
+      #   - channel: '#data-alerts'
+      #     events: [failed]
+      #     # template_slug: my-template # Optional alert template from Bolt > Alert Templates.
+      # microsoft_teams:                 # Needs the Microsoft Teams integration.
+      #   - channel: data-alerts
+      #     events: [failed]
+
+    # --- Self-healing: a DinoAI agent diagnoses a failed run and opens a pull request ---
+    # self_healing:
+    #   enabled: true
+    #   agent_name: bolt-pipeline-healer # Required when enabled: an agent defined in
+    #                                    # .dinoai/agents/<agent_name>.yml on git_branch.
+    #   # slack_channel: '#data-alerts'  # Optional. If set, the same channel must also be listed
+    #                                    # under notifications.slack_channels, or the deploy rejects it.
+
+    # Incident tools (incident.io, PagerDuty, Datadog, New Relic) go in an `integrations`
+    # block and reverse ETL syncs in a `hightouch` block. Their keys hold IDs from those
+    # tools, so copy the shape from the configuration reference instead of typing it:
+    # https://docs.paradime.io/products/bolt/creating-schedules/schedules-as-code/configuration-reference
