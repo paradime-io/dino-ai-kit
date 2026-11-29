@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -138,11 +139,24 @@ class HookOutputTests(unittest.TestCase):
         self.assertIn("not configured", context.session_context(env={}, home=home))
 
 
+def find_bash():
+    """The bash hosts run hooks with. On Windows that is Git Bash, not WSL's bash.exe in System32."""
+    if os.name != "nt":
+        return shutil.which("bash")
+    git = shutil.which("git")
+    candidates = [Path(git).resolve().parents[1] / "bin" / "bash.exe"] if git else []
+    candidates += [Path(os.environ.get(name, "")) / "Git" / "bin" / "bash.exe" for name in ("ProgramFiles", "ProgramW6432")]
+    return next((str(path) for path in candidates if path.is_file()), None)
+
+
 class HookProcessTests(unittest.TestCase):
     """Run the hooks the way a host does: through run_python.sh, JSON on stdin."""
 
     def run_hook(self, script, stdin, *args):
-        command = ["bash", str(_paths.SCRIPTS / "run_python.sh"), str(_paths.SCRIPTS / "router" / script), *args]
+        bash = find_bash()
+        if not bash:
+            self.skipTest("Git Bash not found")
+        command = [bash, str(_paths.SCRIPTS / "run_python.sh"), str(_paths.SCRIPTS / "router" / script), *args]
         return subprocess.run(command, input=stdin, capture_output=True, text=True, timeout=30)
 
     def test_prompt_hook(self):
