@@ -1,7 +1,7 @@
 ---
 name: warehouse-metadata
 description: Reads the metadata of whichever data warehouse the Paradime workspace is connected to - databases, catalogs or projects, schemas or datasets, tables and views, columns and types, row counts and sizes, and query performance on Snowflake and BigQuery. Detects the warehouse type first, then uses DinoAI's per-warehouse metadata tools, INFORMATION_SCHEMA queries through the guarded SQL path, or the Discovery API catalog. Use when the user asks "what tables are in this schema", "list the schemas or datasets", "what columns does this table have", "how big is this table", "explore the warehouse", "which warehouse are we on", "why was this query slow", "analyze this Snowflake query ID or BigQuery job", or "generate a sources.yml". Covers Snowflake, BigQuery, Redshift, Databricks, Trino, SQL Server, Fabric, ClickHouse, DuckDB and MongoDB. Not for querying the rows inside tables (use sql-query), dbt descriptions, tests or owners (use discovery-metadata), or lineage (use lineage-dependencies).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -26,7 +26,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
    this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true`. Route A
    and route B need the "DinoAI agent API" capability; route C needs `discovery:read`
    ("Discovery API Viewer").
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 ## Step 1: Detect the warehouse type
 

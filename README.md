@@ -3,9 +3,9 @@
 Skills and a plugin that make your AI coding agent do data work through [Paradime](https://www.paradime.io). One plugin for **Claude Code**, **OpenAI Codex**, **Cursor** and **Grok**: it notices when a request is about data and handles it with Paradime's warehouse connection, dbt metadata, Bolt orchestration and DinoAI agents, under your Paradime permissions. The agent never holds a warehouse password.
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
-[![Skills](https://img.shields.io/badge/Skills-DinoAI%20Skills%20License-6f42c1)](LICENSE-SKILLS.md)
+[![Skills](https://img.shields.io/badge/Skills-Paradime%20Skills%20License-6f42c1)](LICENSE-SKILLS.md)
 [![Plugin](https://img.shields.io/badge/Plugin-v0.1.0-green)](plugins/dino-ai)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-yellow)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-yellow)](https://python.org)
 
 ## What it does
 
@@ -18,11 +18,13 @@ Skills and a plugin that make your AI coding agent do data work through [Paradim
 | "What is the state of our pipelines?" | `bolt-pipeline-status`: schedules, last runs, what is running, what failed and why |
 | "Run dbt build every night at 2am and alert Slack on failure" | `bolt-create-pipeline`: Bolt schedules as YAML or through the API |
 | "Why did last night's run fail? Fix it." | `bolt-fix-pipeline`: logs, failed dbt nodes, the fix, the retry |
+| "Build a React dashboard for these metrics" | `claude-dashboard`: a dashboard inside Claude, as an artifact whose charts query the warehouse through the Paradime connector each time it is opened |
 | "Chart revenue by month" | `data-visualization`: charts and dashboards as one HTML file |
 | "Build me a Streamlit app for churn" | `streamlit-app` |
-| "Build a React dashboard for these metrics" | `react-data-app` |
-| "Build an agent that triages failed runs every morning" | `dinoai-agents`: design, deploy, run and schedule DinoAI Programmable Agents |
-| "Set up Paradime" | `paradime-setup` |
+| "Build a React app our sales team can open" | `react-data-app`: a Vite, React and TypeScript app to host anywhere |
+| "Build an agent that checks our KPIs every Monday and tells Slack what changed and why" | `dinoai-agents`: design, deploy, run and schedule DinoAI Programmable Agents |
+| "Create a Paradime workspace for the marketing team" | `paradime-create-workspace`: the workspace, its repository, warehouse connections, environments and users |
+| "Connect Claude to Paradime" | `paradime-connect`: the MCP server or an API key for an account you already have |
 
 Anything else about data goes to `paradime-router`, which picks the backend and the skill. Requests that have nothing to do with data ("fix the bug in auth.py") are left to your agent as before.
 
@@ -31,16 +33,16 @@ Anything else about data goes to `paradime-router`, which picks the backend and 
 ### Claude Code
 
 ```bash
-claude plugin marketplace add paradime-io/paradime-dino-ai-kit
-claude plugin install paradime-dino-ai@paradime-dino-ai-kit --config paradime_mcp_url=<your-mcp-server-url>
+claude plugin marketplace add paradime-io/dino-ai-kit
+claude plugin install paradime@paradime --config mcp_url=<your-mcp-server-url>
 ```
 
-The plugin brings the Paradime MCP server with it. Your server URL is in Paradime under **Settings → MCP Access**. Leave `--config` out to set it later with `/plugin configure paradime-dino-ai@paradime-dino-ai-kit`; installing from `/plugin` inside Claude Code asks for it. Then run `/mcp` and authenticate `plugin:paradime-dino-ai:paradime`.
+The plugin brings the Paradime MCP server with it. Your server URL is in Paradime under **Settings → MCP Access**. Leave `--config` out to set it later with `/plugin configure paradime@paradime`; installing from `/plugin` inside Claude Code asks for it. Then run `/mcp` and authenticate `plugin:paradime:paradime`.
 
 ### OpenAI Codex
 
 ```bash
-codex plugin marketplace add paradime-io/paradime-dino-ai-kit
+codex plugin marketplace add paradime-io/dino-ai-kit
 ```
 
 Then open `/plugins` in Codex and install **Paradime DinoAI** from the Paradime DinoAI Kit marketplace. Codex has no way for a plugin to ask for your MCP server URL, so add the Paradime MCP server to Codex yourself, or use an API key ([Connect to Paradime](#connect-to-paradime)).
@@ -52,7 +54,7 @@ Add this repository as a team marketplace under **Dashboard → Plugins & MCPs**
 ### Grok
 
 ```bash
-grok plugin install paradime-dino-ai --trust
+grok plugin install paradime --trust
 ```
 
 or pick it in the `/marketplace` tab. The plugin brings the Paradime MCP server, which reads its URL from the `PARADIME_MCP_URL` environment variable: set it in your shell profile before starting Grok. Grok also loads Claude Code plugins that are already installed on the machine.
@@ -71,7 +73,9 @@ or pick it in the `/marketplace` tab. The plugin brings the Paradime MCP server,
 
 ## Connect to Paradime
 
-The kit needs one of these. Ask your agent to "set up Paradime" and the `paradime-setup` skill walks you through it.
+The kit needs one of these. Ask your agent to "connect to Paradime" and the `paradime-connect` skill walks you through it. No workspace yet? Ask it to "create a Paradime workspace" (`paradime-create-workspace`).
+
+For dashboards inside Claude (`claude-dashboard`), also add Paradime to Claude as a connector: in Claude, **Settings → Connectors → Add custom connector**, with the same MCP server URL. A published dashboard calls claude.ai connectors only, not the MCP server the plugin adds to Claude Code.
 
 **Paradime MCP server** (sign in with your browser). The plugin declares it in Claude Code, Cursor and Grok, and only needs your server URL from **Settings → MCP Access** in Paradime (see [Install](#install) for where each host takes it). In Codex and other clients, add it as a remote MCP server: [Paradime MCP server docs](https://docs.paradime.io/products/dino-ai/mcp-server). If you added `paradime` to Claude Code by hand before, remove that entry (`claude mcp remove paradime`) so the tools are not listed twice.
 
@@ -106,7 +110,7 @@ See [`plugins/dino-ai/`](plugins/dino-ai/) for the plugin's own documentation an
 
 ## Requirements
 
-- Python 3.9 or later on `PATH` for the kit's scripts and hooks. On Windows, [Git for Windows](https://git-scm.com/download/win) as well: hooks run in Git Bash.
+- Python 3.11 or later on `PATH` for the kit's scripts and hooks. On Windows, [Git for Windows](https://git-scm.com/download/win) as well: hooks run in Git Bash.
 - A Paradime account, and either the MCP server connected or an API key.
 - Optional: the Paradime CLI and SDK (`pip install paradime-io`, Python 3.11 or later).
 
@@ -114,12 +118,12 @@ See [`plugins/dino-ai/`](plugins/dino-ai/) for the plugin's own documentation an
 
 | Problem | Fix |
 | - | - |
-| The agent answers a data question without Paradime | Check the plugin is enabled. Name the skill, for example `/paradime-dino-ai:sql-query`, or say "use Paradime". |
+| The agent answers a data question without Paradime | Check the plugin is enabled. Name the skill, for example `/paradime:sql-query`, or say "use Paradime". |
 | `Missing PARADIME_API_ENDPOINT and PARADIME_API_SECRET` | Set the variables in your shell profile or run `paradime login`, then restart the agent. |
 | `HTTP 401` or `HTTP 403` | The key is wrong, expired or lacks a capability. `python3 plugins/dino-ai/scripts/paradime_api.py check` lists what it can do. |
 | MCP tools return nothing | The workspace has no warehouse or repository connected, or the dbt project has not been parsed in Paradime yet. |
 | SQL through the API route does nothing | A workspace admin enables the SQL Execution Tool under **Settings → DinoAI**, and the key needs the "DinoAI agent API" capability. |
-| Claude Code: `plugin:paradime-dino-ai:paradime` shows "URL is unset or invalid" | The plugin's URL option is empty. `/plugin configure paradime-dino-ai@paradime-dino-ai-kit`, then restart. With an API key only, you can ignore it. |
+| Claude Code: `plugin:paradime:paradime` shows "URL is unset or invalid" | The plugin's URL option is empty. `/plugin configure paradime@paradime`, then restart. With an API key only, you can ignore it. |
 | The hook routes prompts you did not want routed | `DINO_AI_ROUTING=off`. |
 
 ## Contributing
@@ -136,4 +140,4 @@ The tests use the standard library only, call no network and need no Paradime ac
 
 Copyright © 2026 Paradime Labs, Inc.
 
-The skills (everything under a plugin's `skills/` directory) are licensed under the [Paradime DinoAI Skills License](LICENSE-SKILLS.md). Everything else in this repository is licensed under [Apache 2.0](LICENSE).
+The skills (everything under a plugin's `skills/` directory) are licensed under the [Paradime Skills License](LICENSE-SKILLS.md). Everything else in this repository is licensed under [Apache 2.0](LICENSE).

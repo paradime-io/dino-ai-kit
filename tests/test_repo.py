@@ -7,13 +7,14 @@ from pathlib import Path
 import _paths
 from _paths import PLUGIN, REPO, SKILLS
 
-PLUGIN_NAME = "paradime-dino-ai"
-MARKETPLACE_NAME = "paradime-dino-ai-kit"
-SKILL_LICENSE = "Paradime DinoAI Skills License. See LICENSE-SKILLS.md"
+PLUGIN_NAME = "paradime"
+MARKETPLACE_NAME = "paradime"
+SKILL_LICENSE = "Paradime Skills License. See LICENSE-SKILLS.md"
 
 EXPECTED_SKILLS = {
     "paradime-router",
-    "paradime-setup",
+    "paradime-connect",
+    "paradime-create-workspace",
     "bolt-create-pipeline",
     "bolt-fix-pipeline",
     "bolt-pipeline-status",
@@ -22,6 +23,7 @@ EXPECTED_SKILLS = {
     "sql-query",
     "warehouse-metadata",
     "data-visualization",
+    "claude-dashboard",
     "streamlit-app",
     "react-data-app",
     "dinoai-agents",
@@ -147,10 +149,10 @@ class ManifestTests(unittest.TestCase):
             return servers["paradime"]
 
         claude_manifest = load(MANIFESTS["claude"])
-        option = claude_manifest["userConfig"]["paradime_mcp_url"]
+        option = claude_manifest["userConfig"]["mcp_url"]
         self.assertEqual(option["type"], "string")
         self.assertFalse(option.get("required", False))
-        self.assertEqual(server("claude"), {"type": "http", "url": "${user_config.paradime_mcp_url}"})
+        self.assertEqual(server("claude"), {"type": "http", "url": "${user_config.mcp_url}"})
 
         cursor_variables = load(MANIFESTS["cursor"])["variables"]["properties"]
         self.assertIn("PARADIME_MCP_URL", cursor_variables)
@@ -266,7 +268,7 @@ class SkillTests(unittest.TestCase):
 class LicenseTests(unittest.TestCase):
     def test_repo_is_apache_and_skills_have_their_own_license(self):
         self.assertIn("Apache License", (REPO / "LICENSE").read_text())
-        self.assertIn("Paradime DinoAI Skills License", (REPO / "LICENSE-SKILLS.md").read_text())
+        self.assertIn("Paradime Skills License", (REPO / "LICENSE-SKILLS.md").read_text())
 
     def test_license_copies_in_the_plugin_match(self):
         # The plugin folder is what gets installed, so the licenses travel with it.

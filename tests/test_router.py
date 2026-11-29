@@ -26,9 +26,18 @@ ROUTED = {
     "which dbt models failed last night": "discovery-metadata",
     "who owns the model fct_orders": "discovery-metadata",
     "build a streamlit app for churn": "streamlit-app",
-    "build a dashboard of sales by region": "data-visualization",
-    "make a react dashboard for our revenue metrics": "react-data-app",
+    "build a dashboard of sales by region": "claude-dashboard",
+    "build a react dashboard for these metrics": "claude-dashboard",
+    "make a dashboard artifact of weekly signups": "claude-dashboard",
+    "build an html dashboard file of sales by region": "data-visualization",
+    "chart revenue by month": "data-visualization",
+    "build a react app for our sales data": "react-data-app",
     "create a dinoai agent that checks data quality": "dinoai-agents",
+    "build an agent that checks our kpis every monday and posts what changed to slack": "dinoai-agents",
+    "create a paradime workspace for the marketing team": "paradime-create-workspace",
+    "what is left in the workspace setup status": "paradime-create-workspace",
+    "connect claude to paradime": "paradime-connect",
+    "missing PARADIME_API_ENDPOINT": "paradime-connect",
     "what can paradime do for me": "paradime-router",
 }
 
@@ -38,10 +47,12 @@ NOT_ROUTED = [
     "git commit this",
     "refactor this function",
     "add a react component for the login button",
+    "set up a new workspace in vscode",
+    "build an agent that writes my emails",
     "rename the function get_orders in utils.py",
     "update the README",
     "explain this stack trace",
-    "/paradime-dino-ai:sql-query select 1",
+    "/paradime:sql-query select 1",
     "$sql-query select 1",
     "hello",
     "",
@@ -74,7 +85,7 @@ class HookOutputTests(unittest.TestCase):
         output = json.loads(prompt_filter.respond({"prompt": "why did the bolt run fail"}))
         hook = output["hookSpecificOutput"]
         self.assertEqual(hook["hookEventName"], "UserPromptSubmit")
-        self.assertIn("paradime-dino-ai:bolt-fix-pipeline", hook["additionalContext"])
+        self.assertIn("paradime:bolt-fix-pipeline", hook["additionalContext"])
         self.assertIn(str(_paths.PLUGIN), hook["additionalContext"])
 
     def test_prompt_shapes(self):
@@ -102,10 +113,10 @@ class HookOutputTests(unittest.TestCase):
 
     def test_session_context_reports_the_bundled_mcp_url(self):
         home = Path(tempfile.mkdtemp())
-        set_url = context.session_context(env={"CLAUDE_PLUGIN_OPTION_PARADIME_MCP_URL": "https://mcp-x.paradime.io/company/c/mcp"}, home=home)
+        set_url = context.session_context(env={"CLAUDE_PLUGIN_OPTION_MCP_URL": "https://mcp-x.paradime.io/company/c/mcp"}, home=home)
         self.assertIn("URL set", set_url)
         self.assertNotIn("company/c", set_url)
-        self.assertIn("no URL set", context.session_context(env={"CLAUDE_PLUGIN_OPTION_PARADIME_MCP_URL": ""}, home=home))
+        self.assertIn("no URL set", context.session_context(env={"CLAUDE_PLUGIN_OPTION_MCP_URL": ""}, home=home))
         self.assertNotIn("Bundled Paradime MCP", context.session_context(env={}, home=home))
 
     def test_session_context_never_contains_the_key(self):

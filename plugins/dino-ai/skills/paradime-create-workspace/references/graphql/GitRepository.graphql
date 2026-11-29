@@ -1,0 +1,24 @@
+# Administration API: Git repositories. Enterprise plan, Git repository admin.
+# Send with --workspace <uid>. Reading deployKey creates the workspace's first deploy key.
+query GitRepository {
+  workspace {
+    gitRepository {
+      mode
+      state
+      provider
+      uri
+      dbtProjectDir
+      isVerified
+      deployKey {
+        publicKey
+      }
+      githubApp {
+        repositoryFullName
+      }
+      gitlabApp {
+        projectPath
+      }
+      githubAppInstallUrl
+    }
+  }
+}

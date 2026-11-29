@@ -9,14 +9,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 PYTHON=""
-for candidate in python3 python; do
-  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)'; then
+for candidate in python3 python python3.13 python3.12 python3.11; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)'; then
     PYTHON="$candidate"
     break
   fi
 done
 if [[ -z "$PYTHON" ]]; then
-  echo "Python 3.9 or later is required to run the tests." >&2
+  echo "Python 3.11 or later is required to run the tests." >&2
   exit 127
 fi
 

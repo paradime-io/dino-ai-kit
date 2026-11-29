@@ -1,7 +1,7 @@
 ---
 name: lineage-dependencies
 description: Answers upstream and downstream dependency questions for a dbt project in Paradime, at model level (Discovery API parents, children, ancestors, full lineage feed, exposures) and at column level (Paradime column-level lineage, which continues into BI dashboards and ingestion tools), and reads the Lineage Diff report of a pull request. Use when the user asks "what depends on this model", "what feeds this table", "where does this column come from", "what breaks if I change, rename or drop this model or column", "which dashboards use this", "show the lineage", "impact analysis", "blast radius", or "what does this pull request affect downstream". Produces a compact text lineage tree and a Mermaid diagram for small graphs. Not for model descriptions, test results, ownership or freshness (use discovery-metadata), not for querying data (use sql-query), and not for warehouse tables dbt does not manage (use warehouse-metadata).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -32,7 +32,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
    this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and list
    `discovery:read` (the "Discovery API Viewer" capability) for model lineage. Column lineage
    over the API goes through a DinoAI agent and needs the "DinoAI agent API" capability.
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 Model lineage needs at least one completed Bolt run in the environment. Column lineage needs a
 built catalog; a column added since the last catalog build is not in the graph yet.

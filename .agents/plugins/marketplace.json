@@ -1,11 +1,11 @@
 {
-  "name": "paradime-dino-ai-kit",
+  "name": "paradime",
   "interface": {
     "displayName": "Paradime DinoAI Kit"
   },
   "plugins": [
     {
-      "name": "paradime-dino-ai",
+      "name": "paradime",
       "source": {
         "source": "local",
         "path": "./plugins/dino-ai"

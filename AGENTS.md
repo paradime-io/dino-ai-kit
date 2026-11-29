@@ -1,13 +1,13 @@
-# Agent guidelines: paradime-dino-ai-kit
+# Agent guidelines: dino-ai-kit
 
 ## What this repository is
 
-The Paradime DinoAI Kit: one plugin, `plugins/dino-ai/`, that makes AI coding agents (Claude Code, OpenAI Codex, Cursor, Grok) do data work through Paradime. It ships thirteen skills, hooks that detect data requests, and standard-library Python scripts that call the Paradime GraphQL API.
+The Paradime DinoAI Kit: one plugin, `plugins/dino-ai/`, that makes AI coding agents (Claude Code, OpenAI Codex, Cursor, Grok) do data work through Paradime. It ships fifteen skills, hooks that detect data requests, and standard-library Python scripts that call the Paradime GraphQL API.
 
 ## Layout
 
 ```
-plugins/dino-ai/                         the plugin (published name: paradime-dino-ai)
+plugins/dino-ai/                         the plugin (published name: paradime)
   .claude-plugin/plugin.json             Claude Code manifest (hooks: prompt-hooks.json)
   .codex-plugin/plugin.json              Codex manifest, with the `interface` block the OpenAI directory needs
   .cursor-plugin/plugin.json             Cursor manifest (hooks: cursor-hooks.json, rules: rules/)
@@ -15,11 +15,11 @@ plugins/dino-ai/                         the plugin (published name: paradime-di
   hooks/prompt-hooks.json                SessionStart + UserPromptSubmit, Claude Code and Codex format
   hooks/cursor-hooks.json                sessionStart, Cursor format
   rules/paradime-data-routing.mdc        Cursor always-on rule: does the routing Cursor hooks cannot
-  mcp/claude.json                        Paradime MCP server, URL from the `paradime_mcp_url` userConfig option
+  mcp/claude.json                        Paradime MCP server, URL from the `mcp_url` userConfig option
   mcp/cursor.json                        same, URL from the `PARADIME_MCP_URL` plugin variable
   mcp/grok.json                          same, URL from the `PARADIME_MCP_URL` environment variable
   scripts/
-    run_python.sh                        finds Python 3.9+, runs a script once
+    run_python.sh                        finds Python 3.11+, runs a script once
     paradime_api.py                      credentials + GraphQL client (check, workspaces, graphql)
     dino_agent.py                        DinoAI agent sessions: run, send, status
     sql_guard.py                         one statement, read-only by default, row limit
@@ -28,7 +28,7 @@ plugins/dino-ai/                         the plugin (published name: paradime-di
     router/context.py                    hook output text and per-host format
     router/prompt_filter.py              UserPromptSubmit hook
     router/session_start.py              SessionStart hook
-  skills/<name>/SKILL.md                 thirteen skills, each with references/ and sometimes assets/
+  skills/<name>/SKILL.md                 fifteen skills, each with references/ and sometimes assets/
   assets/logo.svg                        Paradime mark, used by every manifest
   LICENSE, LICENSE-SKILLS.md             copies of the root files (the plugin folder is what gets installed)
 .claude-plugin/marketplace.json          Claude Code marketplace
@@ -44,9 +44,9 @@ docs/publishing.md                       how to release to each plugin directory
 ## Rules
 
 1. **Never commit credentials.** Placeholders only (`prdm_cmp_...`). `tests/test_repo.py` scans for real ones.
-2. **Two licenses.** Everything under `plugins/*/skills/` is under `LICENSE-SKILLS.md`; everything else is Apache 2.0. Each `SKILL.md` carries `license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md`. After editing a root license file, copy it to `plugins/dino-ai/`; a test fails if they differ.
-3. **Through Paradime only.** No skill or script connects to a warehouse or asks for warehouse credentials. Backends, in order: Paradime MCP tools, then the kit scripts with an API key.
-4. **Plugin scripts are standard library only**, Python 3.9+, and never print a secret. `paradime_api.py` refuses non-HTTPS endpoints and hosts outside `paradime.io` unless `PARADIME_ALLOW_CUSTOM_ENDPOINT=1`.
+2. **Two licenses.** Everything under `plugins/*/skills/` is under `LICENSE-SKILLS.md`; everything else is Apache 2.0. Each `SKILL.md` carries `license: Paradime Skills License. See LICENSE-SKILLS.md`. After editing a root license file, copy it to `plugins/dino-ai/`; a test fails if they differ.
+3. **Through Paradime only.** No skill or script connects to a warehouse or asks for warehouse credentials. Backends, in order: Paradime MCP tools, then the kit scripts with an API key. `paradime-create-workspace` sets up Paradime's own warehouse connections, and even there a secret goes from the user to Paradime directly (a secret-manager reference, the CLI in the user's own terminal, or the app), never through the agent.
+4. **Plugin scripts are standard library only**, Python 3.11+, and never print a secret. `paradime_api.py` refuses non-HTTPS endpoints and hosts outside `paradime.io` unless `PARADIME_ALLOW_CUSTOM_ENDPOINT=1`.
 5. **Hooks must be fast, offline and harmless**: no network, exit 0 on any error, `{}` when there is nothing to add.
 6. **One version.** The four `plugin.json` files, the marketplace files, `package.json`, `KIT_VERSION` in `paradime_api.py`, the README badge and every skill's `metadata.version` carry the same version. Tests check the manifests and skills.
 7. **Facts come from Paradime's docs** (`https://docs.paradime.io/llms.txt`) and the `paradime-io` package. Copy GraphQL documents from the docs into `references/graphql/`. Do not invent fields, flags or tool arguments.

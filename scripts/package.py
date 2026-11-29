@@ -8,7 +8,7 @@ without the other hosts' manifests. Installing from this repository with
 `codex plugin marketplace add` keeps the hooks.
 
 Usage:
-    python scripts/package.py codex     # writes dist/paradime-dino-ai-codex.zip
+    python scripts/package.py codex     # writes dist/paradime-codex.zip
 """
 from __future__ import annotations
 

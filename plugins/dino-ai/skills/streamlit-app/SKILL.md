@@ -1,7 +1,7 @@
 ---
 name: streamlit-app
 description: Creates a runnable Streamlit app from SQL query results obtained through Paradime. Produces a project with app.py, pinned requirements, a README, the saved queries and the dataset files, with sidebar filters, headline number tiles, charts, a table and a documented way to refresh the data. Use when the user says "build a Streamlit app", "make a data app in Python", "I want an interactive dashboard with filters", "let people slice this data", "turn this query into an app", or asks for an internal tool over warehouse or dbt model data and prefers Python. Not for a single shareable chart or static dashboard file (use data-visualization), not for a React or TypeScript front end (use react-data-app), not for just running a query (use sql-query), and not for finding tables and columns (use discovery-metadata or warehouse-metadata).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -31,7 +31,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
    `DinoAI Kit root`; without it, use `${CLAUDE_PLUGIN_ROOT}` or the folder two levels above
    this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and
    list the capability this skill needs (the DinoAI agent API, used to run SQL through an agent).
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 ## Workflow
 
@@ -70,7 +70,7 @@ Read [references/datasets.md](references/datasets.md) for the worked example and
 
 Show the user the queries and get a yes before running them: they use warehouse compute, and the API route starts a DinoAI agent session.
 
-- **MCP**: guard with `python3 "$KIT/scripts/sql_guard.py" check --file <file> --limit 1000`, run the guarded statement with `run_sql_query`, then
+- **MCP**: guard with `python3 "$KIT/scripts/sql_guard.py" check --file <file> --dialect <warehouse> --limit 1000 --limit-argument`, call `run_sql_query` with the guard's `sql` as `query` and its `limit.value` as `limit` (the tool refuses a `LIMIT` clause in the SQL), save the guard's `sql` as `<guarded.sql>` and the CSV the tool returns as `<result.csv>`, then
   `python3 "$KIT/scripts/dataset.py" --dir "$PROJECT" save --name <name> --sql-file <guarded.sql> --limit 1000 --csv-file <result.csv>`
 - **API**: `python3 "$KIT/scripts/dataset.py" --dir "$PROJECT" fetch --name <name> --sql-file "$PROJECT/queries/<name>.sql" --limit 1000`
 
@@ -141,7 +141,7 @@ The project's `data/` folder holds query results, which may be personal or comme
 - `run_sql_query` is documented for Snowflake, BigQuery, Databricks and Redshift.
 - The API route needs an API key with the DinoAI agent API capability, and a workspace admin must have enabled the SQL Execution Tool (Settings, DinoAI).
 - Filters cannot show anything that was not fetched: no drill-down to raw rows, no values outside the fetched range.
-- The template needs Python 3.10 or later and installs from PyPI.
+- The template needs Python 3.11 or later and installs from PyPI.
 
 ## References
 

@@ -1,0 +1,17 @@
+# Administration API: Git repositories. Enterprise plan, Git repository admin.
+# Send with --workspace <uid>. With deployKey the clone runs as a job: poll AdminJob.graphql.
+# Variables: {"input": {"connection": {"deployKey": {"provider": "GITHUB", "uri": "git@github.com:acme/analytics.git", "dbtProjectDir": "dbt", "validate": true}}}}
+# or:        {"input": {"connection": {"githubApp": {"installationId": "51234567", "repositoryId": "712345678"}}}}
+mutation ConnectRepository($input: ConnectGitRepositoryInput!) {
+  connectGitRepository(input: $input) {
+    gitRepository {
+      mode
+      state
+      uri
+    }
+    job {
+      id
+      status
+    }
+  }
+}

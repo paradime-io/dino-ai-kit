@@ -18,11 +18,11 @@ $Python = $null
 $Prefix = @()
 foreach ($candidate in @(@("python3", @()), @("python", @()), @("py", @("-3")))) {
   if (Get-Command $candidate[0] -ErrorAction SilentlyContinue) {
-    & $candidate[0] @($candidate[1]) -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)" 2>$null
+    & $candidate[0] @($candidate[1]) -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" 2>$null
     if ($LASTEXITCODE -eq 0) { $Python = $candidate[0]; $Prefix = $candidate[1]; break }
   }
 }
-if (-not $Python) { Write-Error "Python 3.9 or later is required to run the tests."; exit 127 }
+if (-not $Python) { Write-Error "Python 3.11 or later is required to run the tests."; exit 127 }
 
 $UnittestArgs = @("-m", "unittest", "discover", "-s", ".", "-p", "test_*.py")
 if ($VerbosePreference -ne "SilentlyContinue") { $UnittestArgs += "-v" }

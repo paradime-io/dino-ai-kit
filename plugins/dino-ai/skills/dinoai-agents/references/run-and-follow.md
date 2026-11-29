@@ -8,7 +8,7 @@ Requirements: a workspace with DinoAI programmable agents enabled, and an API ke
 
 | Client | Use when |
 | - | - |
-| Kit script `dino_agent.py` | Default. Python 3.9+, no install, waits for the answer, JSON output. |
+| Kit script `dino_agent.py` | Default. Python 3.11+, no install, waits for the answer, JSON output. |
 | `paradime dinoai` CLI | A person wants an interactive chat in a terminal, or a Bolt command. |
 | Python SDK `paradime.dinoai_agents` | The trigger lives in Python code: Airflow, Lambda, a CI script. |
 | Raw GraphQL | Routing to a Slack thread from the kit, or any other HTTP client. |

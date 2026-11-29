@@ -1,7 +1,7 @@
 ---
 name: paradime-router
 description: Decides how a data request reaches Paradime and which DinoAI Kit skill handles it. Use for any request about data that no more specific skill clearly owns - questions answered from the data warehouse (Snowflake, BigQuery, Databricks, Redshift and others), dbt models, metrics, tables, pipelines, data quality, or anything that mentions Paradime, DinoAI or Bolt. Also use when a data request arrives and it is unclear whether Paradime MCP tools or the Paradime API should be used. Not for work on local application code that touches no data platform.
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -27,7 +27,7 @@ Check in this order and use the first that works.
    ```
 
    `"ok": true` means the API key works. `capabilities` lists what the key may do, and each skill names the capability it needs.
-3. **Neither.** Stop and use the `paradime-setup` skill. Do not fall back to a direct connection.
+3. **Neither.** Stop and use the `paradime-connect` skill. Do not fall back to a direct connection.
 
 With both available, prefer MCP for reads and SQL: it signs in as the user and returns query results exactly. Use the API for what MCP has no tool for, such as creating a Bolt schedule or deploying an agent.
 
@@ -44,11 +44,13 @@ A user with several Paradime workspaces: with MCP, call `list_workspaces` and `s
 | The state of the pipelines: what ran, what is running, what failed | `bolt-pipeline-status` |
 | A new or changed scheduled pipeline | `bolt-create-pipeline` |
 | A failed run diagnosed, fixed and retried | `bolt-fix-pipeline` |
-| A chart or dashboard | `data-visualization` |
+| A dashboard inside Claude (an artifact that refreshes through the Paradime connector), or a "React dashboard" in Claude Code, Claude Desktop or claude.ai | `claude-dashboard` |
+| A chart or dashboard as a file to share or host | `data-visualization` |
 | A Streamlit app on the data | `streamlit-app` |
 | A React app on the data | `react-data-app` |
 | A DinoAI agent designed, deployed, triggered or scheduled | `dinoai-agents` |
-| Paradime connected, an API key set up, a connection problem fixed | `paradime-setup` |
+| Paradime connected, an API key set up, a connection problem fixed | `paradime-connect` |
+| A new Paradime workspace created, or an existing one's setup finished (repository, warehouse connections, environments, users) | `paradime-create-workspace` |
 
 Requests often need several in order. "Chart revenue by region" is `discovery-metadata` or `warehouse-metadata` to find the right table and columns, `sql-query` to get the numbers, then `data-visualization`. Load each skill when its step starts.
 

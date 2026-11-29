@@ -1,7 +1,7 @@
 ---
 name: dinoai-agents
-description: Builds, deploys, runs and operates DinoAI Programmable Agents in Paradime - named agents defined as YAML in .dinoai/agents/ or created in the app, that run inside the workspace with its warehouse, repository, catalog, Bolt and Slack tools. Designs the role, goal, backstory and least-privilege tool allow-list, writes the YAML, deploys by pull request or the Administration API, triggers and follows runs through the API, SDK or paradime dinoai CLI, schedules agents from Bolt, CI or webhooks, and manages sessions and budgets. Use when the user says "build an agent that...", "create a DinoAI agent", "programmable agent", "agent YAML", "deploy / run / test / schedule my agent", "trigger the agent from Bolt or CI", "agent not found", "agent run failed or expired", "agent budget", "sync agents from code", "PR reviewer agent". Not for a one-off data question (sql-query), a recurring dbt job (bolt-create-pipeline), a failed Bolt run (bolt-fix-pipeline), or credentials (paradime-setup).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+description: Builds, deploys, runs and operates DinoAI Programmable Agents in Paradime - named agents defined as YAML in .dinoai/agents/ or created in the app, that run inside the workspace with its warehouse, repository, catalog, Bolt and Slack tools. Designs the role, goal, backstory and least-privilege tool allow-list, writes the YAML, deploys by pull request or the Administration API, triggers and follows runs through the API, SDK or paradime dinoai CLI, schedules agents from Bolt, CI or webhooks, and manages sessions and budgets. Use when the user says "build an agent that...", "create a DinoAI agent", "programmable agent", "agent YAML", "deploy / run / test / schedule my agent", "trigger the agent from Bolt or CI", "agent not found", "agent run failed or expired", "agent budget", "sync agents from code", "PR reviewer agent". Not for a one-off data question (sql-query), a recurring dbt job (bolt-create-pipeline), a failed Bolt run (bolt-fix-pipeline), or credentials (paradime-connect).
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -11,7 +11,7 @@ metadata:
 
 A Programmable Agent is a named DinoAI agent with a fixed role, goal, backstory and set of tools. It is defined as YAML at `.dinoai/agents/<name>.yml` in the workspace's git repository, or created in the Paradime app, and it runs inside the Paradime workspace. It is triggered from the API, the Python SDK, the `paradime dinoai` CLI, a Bolt schedule, Slack, a pull request, or another agent.
 
-This skill takes "I want an agent that does X" to a deployed, tested agent: design, build, deploy, test, schedule, operate.
+This skill takes "I want an agent that does X" to a deployed, tested agent: design, build, deploy, test, schedule, operate. For a complete run through every step with an agent that queries the warehouse, read [references/example-data-agent.md](references/example-data-agent.md).
 
 ## When not to build an agent
 
@@ -28,7 +28,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
 
 1. **Paradime MCP tools** (agent-session tools to list, get, trigger and message sessions; `read_file`, `search_files_and_directories`, `ripgrep_search`, `create_pull_request`, `list_bolt_schedules`, under any server name): call them directly. They cover reading the repository, opening the deploy pull request, and running and reading sessions. They do not cover the Administration API.
 2. **Paradime API**: run the kit scripts. `KIT` is the kit root the session hook prints as `DinoAI Kit root`; without it, use `${CLAUDE_PLUGIN_ROOT}` or the folder two levels above this file. `SKILL` is this file's folder. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and list the capability the step needs: the **DinoAI agent API** group to run agents and read their output, the **DinoAI admin** group (`dinoai:admin:read`, `dinoai:admin:write`, `budgets:write`) for the Administration API.
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 A key keeps the capabilities it was created with. If one is missing, the user creates a new key in **Settings > API Keys** with that group. Writing the YAML and opening a pull request with local git needs neither backend.
 
@@ -61,7 +61,7 @@ Present the design as a short table (name, what it does, tools with the writing 
 Write `.dinoai/agents/<name>.yml` in the user's repository.
 
 - Start from [assets/agent-template.yml](assets/agent-template.yml), which holds every documented key and nothing else. Field meanings, Slack output, `git_writes`, model family slugs, environments and reviewer rules: [references/yaml-reference.md](references/yaml-reference.md).
-- Complete examples to adapt: [assets/data-quality-checker.yml](assets/data-quality-checker.yml) (read-only audit that posts to Slack), [assets/dbt-pr-reviewer.yml](assets/dbt-pr-reviewer.yml) (custom reviewer for DinoAI Code Review), [assets/bolt-failure-triager.yml](assets/bolt-failure-triager.yml) (diagnoses a failed Bolt run without changing anything). More patterns: https://docs.paradime.io/guides/programmable-agents.
+- Complete examples to adapt: [assets/weekly-metrics-analyst.yml](assets/weekly-metrics-analyst.yml) (does data work: computes the weekly metrics in the warehouse, explains what moved them, posts to Slack; [references/example-data-agent.md](references/example-data-agent.md) walks it from request to schedule), [assets/data-quality-checker.yml](assets/data-quality-checker.yml) (read-only audit that posts to Slack), [assets/dbt-pr-reviewer.yml](assets/dbt-pr-reviewer.yml) (custom reviewer for DinoAI Code Review), [assets/bolt-failure-triager.yml](assets/bolt-failure-triager.yml) (diagnoses a failed Bolt run without changing anything). More patterns: https://docs.paradime.io/guides/programmable-agents.
 - `name:` must equal the file name without `.yml`, or the agent refuses to run. `version: 1`. `role`, `goal` and `backstory` are required.
 - Use the warehouse metadata tool ids for the workspace's actual warehouse.
 - For tools from an external MCP server (`mcp__<server>__<tool>`), the server must be connected in the app first: [references/external-mcp-servers.md](references/external-mcp-servers.md).

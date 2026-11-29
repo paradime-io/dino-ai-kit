@@ -2,7 +2,7 @@
   "mcpServers": {
     "paradime": {
       "type": "http",
-      "url": "${user_config.paradime_mcp_url}"
+      "url": "${user_config.mcp_url}"
     }
   }
 }

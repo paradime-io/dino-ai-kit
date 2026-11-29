@@ -1,0 +1,12 @@
+# Administration API: Notifications. Enterprise plan, Notifications admin. Send with --workspace <uid>.
+# Slack is connected once per company, by a company admin in a browser, at installUrl.
+query SlackConnection {
+  slack {
+    status
+    installUrl
+    teamId
+    teamName
+    isReconnectRequired
+    missingScopes
+  }
+}

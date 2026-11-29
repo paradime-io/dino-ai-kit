@@ -1,7 +1,7 @@
 ---
 name: bolt-pipeline-status
 description: Reports the current state of data pipelines in Paradime Bolt, read-only. Lists which Bolt schedules exist, which are suspended, each one's last run and state, what is running now, what failed and why in one line each, recent run history and durations for one schedule, and dbt model, test and source freshness health from the Discovery API, in one compact table per workspace with failures first. Can cover every workspace in the account. Use when the user asks "what is the status of our pipelines", "did last night's runs pass", "what failed today", "is anything running right now", "which schedules are paused", "how long does the nightly build take", "show the run history", "are our sources fresh", "pipeline health report". Never triggers, retries, cancels or changes anything. Not for diagnosing and fixing one failed run (bolt-fix-pipeline), creating a schedule (bolt-create-pipeline), or exploring dbt metadata and lineage in depth (discovery-metadata, lineage-dependencies).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -17,7 +17,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
 
 1. **Paradime MCP tools** (`list_bolt_schedules`, `get_bolt_run_logs`, `list_workspaces`, `switch_workspace`, `get_model_health`, `get_all_sources`, `get_model_performance`, under any server name): call them directly.
 2. **Paradime API**: run the kit scripts. `KIT` is the kit root the session hook prints as `DinoAI Kit root`; without it, use `${CLAUDE_PLUGIN_ROOT}` or the folder two levels above this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and list `bolt:schedules:list` and `bolt:run:status` (both come with the Bolt schedules metadata viewer capability group). dbt health also needs `discovery:read` (the Discovery API viewer group).
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 `Q` below is `$KIT/skills/bolt-pipeline-status/references/graphql`. Run a file with
 `python3 "$KIT/scripts/paradime_api.py" graphql --query-file "$Q/<Name>.graphql" --variables '{...}'`.
@@ -101,7 +101,7 @@ Use the format in [references/report-format.md](references/report-format.md): a 
 
 | Symptom | Meaning | Do |
 | - | - | - |
-| Exit code 2 from `paradime_api.py` | Credentials missing or invalid | `paradime-setup` skill |
+| Exit code 2 from `paradime_api.py` | Credentials missing or invalid | `paradime-connect` skill |
 | `api key does not have capability ...`, code `MISSING_CAPABILITY` | The key lacks that capability | Report the section as unavailable and name the capability group |
 | A Discovery query answers `Either the API key was not provided, or it is invalid` while `check` passes | Seen when the key has no `discovery:read` | Same as above |
 | An error listing several slugs | The `slug` value was a display name shared by more than one schedule | Use the slug |

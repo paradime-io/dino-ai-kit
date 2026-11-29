@@ -1,0 +1,25 @@
+# Administration API: Environments. Enterprise plan, Environment admin. Send with --workspace <uid>.
+# A workspace made with createWorkspace has generated slugs: read them here, never assume "production".
+# Variables: {} or {"type": "SCHEDULER"} or {"type": "AGENT"}
+query ListEnvironments($type: EnvironmentType) {
+  workspace {
+    environments(type: $type) {
+      totalCount
+      edges {
+        node {
+          slug
+          type
+          name
+          isDefault
+          branch
+          dbtVersion
+          hasWarehouseConnection
+          variableNames
+          deferEnvironment {
+            slug
+          }
+        }
+      }
+    }
+  }
+}

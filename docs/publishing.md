@@ -1,6 +1,6 @@
 # Publishing to the plugin directories
 
-One plugin folder, `plugins/dino-ai/`, published under the name `paradime-dino-ai`. Each directory has its own route and its own rules. Requirements below were read from each vendor's documentation in November 2026; check the linked page before a release, because they change.
+One plugin folder, `plugins/dino-ai/`, published under the name `paradime`. Each directory has its own route and its own rules. Requirements below were read from each vendor's documentation in November 2026; check the linked page before a release, because they change.
 
 ## Before any release
 
@@ -21,7 +21,7 @@ One plugin folder, `plugins/dino-ai/`, published under the name `paradime-dino-a
   - no credentials in files.
 - **Expect a human review**: the hooks run Python scripts, and hooks that run non-shell files are held for a reviewer. The plugin README's "The hooks" section is written for that reviewer.
 - **Listing fields** in `.claude-plugin/plugin.json`: `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`.
-- The plugin declares the Paradime MCP server with its URL taken from the `paradime_mcp_url` user option (`${user_config.paradime_mcp_url}`), which the directory accepts for a remote server. On claude.ai chat a server whose URL holds a user option is ignored, and Cowork does not prompt for it; Claude Code prompts. The MCP server can also be submitted separately as an MCP connector.
+- The plugin declares the Paradime MCP server with its URL taken from the `mcp_url` user option (`${user_config.mcp_url}`), which the directory accepts for a remote server. On claude.ai chat a server whose URL holds a user option is ignored, and Cowork does not prompt for it; Claude Code prompts. The MCP server can also be submitted separately as an MCP connector.
 
 ## OpenAI Codex (ChatGPT and Codex plugin directory)
 
@@ -31,10 +31,10 @@ One plugin folder, `plugins/dino-ai/`, published under the name `paradime-dino-a
 - **The directory refuses a package that contains lifecycle hooks.** Build the package without them:
 
   ```bash
-  python scripts/package.py codex      # dist/paradime-dino-ai-codex.zip
+  python scripts/package.py codex      # dist/paradime-codex.zip
   ```
 
-  The script drops `hooks/`, the hook scripts, the `hooks` key in the manifest and the other hosts' manifests. In that package, routing relies on the skill descriptions. Users who install from this repository with `codex plugin marketplace add paradime-io/paradime-dino-ai-kit` get the hooks.
+  The script drops `hooks/`, the hook scripts, the `hooks` key in the manifest and the other hosts' manifests. In that package, routing relies on the skill descriptions. Users who install from this repository with `codex plugin marketplace add paradime-io/dino-ai-kit` get the hooks.
 - **Manifest**: `.codex-plugin/plugin.json`. The `interface` block has the required fields (`displayName` and `shortDescription` at most 30 characters, `longDescription`, `developerName`, `category`, `capabilities`, `composerIcon`, `logo`) and the four URLs. `tests/test_repo.py` checks the length limits.
 - The package has skills only and no MCP server, so the MCP review materials (test cases, demo recording, reviewer credentials, domain verification) do not apply.
 
@@ -56,12 +56,12 @@ One plugin folder, `plugins/dino-ai/`, published under the name `paradime-dino-a
 
   ```json
   {
-    "name": "paradime-dino-ai",
+    "name": "paradime",
     "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents.",
     "category": "database",
     "source": {
       "source": "url",
-      "url": "https://github.com/paradime-io/paradime-dino-ai-kit.git",
+      "url": "https://github.com/paradime-io/dino-ai-kit.git",
       "path": "plugins/dino-ai",
       "sha": "0000000000000000000000000000000000000000"
     },

@@ -1,7 +1,7 @@
 ---
 name: data-visualization
 description: Builds charts and dashboards from SQL query results obtained through Paradime, delivered as one self-contained HTML file with the data inlined. Takes a question from one query and one chart up to a multi-chart dashboard with headline numbers, light and dark themes, accessible colours and a footer showing the SQL and when the data was fetched. Use when the user says "chart this", "plot", "graph", "visualize", "visualise", "show me a trend", "make a dashboard", "build a report I can share", "turn this query into a chart", or asks to see warehouse or dbt model data as a picture. Not for an interactive app with filters (use streamlit-app or react-data-app), not for just running a query and reading the rows (use sql-query), and not for finding which tables or columns exist (use discovery-metadata or warehouse-metadata).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -30,7 +30,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
    `DinoAI Kit root`; without it, use `${CLAUDE_PLUGIN_ROOT}` or the folder two levels above
    this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and
    list the capability this skill needs (the DinoAI agent API, used to run SQL through an agent).
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 ## Workflow
 
@@ -60,7 +60,7 @@ Create a project folder (`PROJECT`, for example `./revenue-dashboard`) and save 
 
 Show the user the queries and get a yes before running them: they use warehouse compute, and the API route starts a DinoAI agent session.
 
-- **MCP**: guard with `python3 "$KIT/scripts/sql_guard.py" check --file <file> --limit 1000`, run the guarded statement with `run_sql_query`, then
+- **MCP**: guard with `python3 "$KIT/scripts/sql_guard.py" check --file <file> --dialect <warehouse> --limit 1000 --limit-argument`, call `run_sql_query` with the guard's `sql` as `query` and its `limit.value` as `limit` (the tool refuses a `LIMIT` clause in the SQL), save the guard's `sql` as `<guarded.sql>` and the CSV the tool returns as `<result.csv>`, then
   `python3 "$KIT/scripts/dataset.py" --dir "$PROJECT" save --name <name> --sql-file <guarded.sql> --limit 1000 --csv-file <result.csv>`
 - **API**: `python3 "$KIT/scripts/dataset.py" --dir "$PROJECT" fetch --name <name> --sql-file "$PROJECT/queries/<name>.sql" --limit 1000`
 

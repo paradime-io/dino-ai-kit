@@ -1,7 +1,7 @@
 ---
 name: bolt-create-pipeline
-description: Creates a Paradime Bolt pipeline, which Paradime calls a schedule - a named list of dbt and other commands that Bolt, Paradime's orchestrator, runs on a cron, on merge, after another schedule, from a webhook, or on demand. Gathers what should run and when, checks existing schedules so names and slugs do not collide, drafts the schedule as YAML in the dbt repository (paradime_schedules.yml or the .bolt folder) or as an API call, validates it, shows it to the user, creates it only after approval, then confirms it is deployed. Use when the user says "create a Bolt schedule", "schedule dbt to run every night", "add a pipeline", "run this model hourly", "set up a production job", "run dbt on merge", "schedules as code", "paradime_schedules.yml", "add notifications or self-healing to a new schedule". Not for diagnosing or retrying a failed run (bolt-fix-pipeline), reporting what is running or failing (bolt-pipeline-status), or connecting credentials (paradime-setup).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+description: Creates a Paradime Bolt pipeline, which Paradime calls a schedule - a named list of dbt and other commands that Bolt, Paradime's orchestrator, runs on a cron, on merge, after another schedule, from a webhook, or on demand. Gathers what should run and when, checks existing schedules so names and slugs do not collide, drafts the schedule as YAML in the dbt repository (paradime_schedules.yml or the .bolt folder) or as an API call, validates it, shows it to the user, creates it only after approval, then confirms it is deployed. Use when the user says "create a Bolt schedule", "schedule dbt to run every night", "add a pipeline", "run this model hourly", "set up a production job", "run dbt on merge", "schedules as code", "paradime_schedules.yml", "add notifications or self-healing to a new schedule". Not for diagnosing or retrying a failed run (bolt-fix-pipeline), reporting what is running or failing (bolt-pipeline-status), or connecting credentials (paradime-connect).
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -17,7 +17,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
 
 1. **Paradime MCP tools** (`list_bolt_schedules`, `read_file`, `search_files_and_directories`, `ripgrep_search`, `create_pull_request`, under any server name): call them directly.
 2. **Paradime API**: run the kit scripts. `KIT` is the kit root the session hook prints as `DinoAI Kit root`; without it, use `${CLAUDE_PLUGIN_ROOT}` or the folder two levels above this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true`. Listing needs `bolt:schedules:list` in its `capabilities`; creating needs a key made with the **Bolt admin** or **Bolt schedules admin** capability group.
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 `Q` below is `$KIT/skills/bolt-create-pipeline/references/graphql`. Run a file with
 `python3 "$KIT/scripts/paradime_api.py" graphql --query-file "$Q/<Name>.graphql" --variables '{...}'`.

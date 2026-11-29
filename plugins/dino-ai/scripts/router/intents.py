@@ -30,7 +30,22 @@ WAREHOUSES = (
 
 # Order matters: the first intent that matches names the skill. Specific
 # intents come before the general ones they overlap with.
+# A dashboard asked for as a file or a hosted app goes to data-visualization or
+# react-data-app; any other dashboard is built inside Claude.
+NOT_A_FILE = r"^(?![\s\S]*\b(html|static\s+site|file|pdf|self[- ]hosted|host\s+it)\b)"
+
 INTENTS: Tuple[Intent, ...] = (
+    Intent(
+        "paradime-create-workspace",
+        "creating or setting up a Paradime workspace",
+        _compile(
+            r"\b(create|new|add|set\s?up|onboard|provision|spin\s+up)\b.{0,40}\bparadime\s+workspaces?\b",
+            r"\bparadime\b.{0,40}\b(create|new|add|onboard|provision)\b.{0,40}\bworkspaces?\b",
+            r"\b(create|new|set\s?up|onboard|provision)\b.{0,40}\bworkspaces?\b.{0,40}\b(in|on|with|for)\s+paradime\b",
+            r"\bonboard\b.{0,40}\bteam\b.{0,40}\bparadime\b",
+            r"\bsetup\s+status\b.{0,40}\bworkspace\b|\bworkspace\b.{0,40}\bsetup\s+status\b",
+        ),
+    ),
     Intent(
         "dinoai-agents",
         "building, deploying or running a DinoAI agent",
@@ -40,6 +55,16 @@ INTENTS: Tuple[Intent, ...] = (
             r"\.dinoai/agents\b",
             r"\b(build|create|deploy|make|write|trigger|run|schedule)\b.{0,40}\b(data\s+)?agents?\b.{0,40}\b(paradime|dino|dbt|pipeline|warehouse|data\s+quality)\b",
             r"\b(paradime|dino)\b.{0,40}\bagents?\b",
+            r"\b(build|create|deploy|make|write|set\s?up)\b.{0,20}\b(an?\s+)?agents?\b.{0,80}\b(kpis?|metrics?|revenue|orders?|signups?|data|warehouse|tables?|models?|sql|quer(y|ies)|dbt|bolt)\b",
+        ),
+    ),
+    Intent(
+        "paradime-connect",
+        "connecting this agent to Paradime",
+        _compile(
+            r"\b(connect|link|hook\s+up|log\s?in|sign\s+in|authenticate|configure|set\s?up|install)\b.{0,40}\bparadime\b(?!.{0,20}\bworkspaces?\b)",
+            r"\bparadime\b.{0,30}\b(mcp|api\s+key|credentials?|login|connection|not\s+connected|401|unauthori[sz]ed)\b",
+            r"\bPARADIME_(API_ENDPOINT|API_SECRET|WORKSPACE_UID)\b",
         ),
     ),
     Intent(
@@ -87,6 +112,21 @@ INTENTS: Tuple[Intent, ...] = (
         "streamlit-app",
         "a Streamlit app built from data",
         _compile(r"\bstreamlit\b"),
+    ),
+    Intent(
+        "claude-dashboard",
+        "a dashboard to build inside Claude as an artifact (where the host has no Claude artifacts, "
+        "use `react-data-app` or `data-visualization` instead)",
+        _compile(
+            r"\breact\s+dashboards?\b",
+            r"\bdashboards?\b.{0,60}\b(in|inside|within)\s+claude\b",
+            r"\bartifacts?\b.{0,40}\b(dashboard|kpis?|metrics?|scorecard)\b",
+            r"\b(dashboard|kpis?|metrics?|scorecard)\b.{0,40}\bartifacts?\b",
+            NOT_A_FILE
+            + r"[\s\S]*\b(dashboard|scorecard|kpi\s+(page|tracker|board)|metrics\s+(page|board))\b.{0,80}\b(data|sql|query|revenue|sales|orders?|customers?|users?|signups?|metrics?|kpis?|warehouse|table|model|by\s+(month|week|day|region|country|segment))\b",
+            NOT_A_FILE
+            + r"[\s\S]*\b(data|sql|query|revenue|sales|orders?|customers?|users?|signups?|metrics?|kpis?|table|model)\b.{0,80}\b(dashboard|scorecard)\b",
+        ),
     ),
     Intent(
         "react-data-app",

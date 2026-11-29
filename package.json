@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Install the Paradime DinoAI Kit plugin and skills for AI coding agents",
   "bin": {
-    "paradime-dino-ai-kit": "./bin/install.mjs"
+    "dino-ai-kit": "./bin/install.mjs"
   },
   "files": [
     "bin/",
@@ -26,6 +26,6 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/paradime-io/paradime-dino-ai-kit.git"
+    "url": "https://github.com/paradime-io/dino-ai-kit.git"
   }
 }

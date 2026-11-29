@@ -1,7 +1,7 @@
 ---
 name: discovery-metadata
 description: Answers questions about a dbt project from the metadata Paradime collects on every Bolt run (models, sources, tests, exposures, metrics, run results, source freshness, ownership, contracts, catalog columns), using the Paradime Discovery API or the Paradime MCP dbt Discovery tools. Use when the user asks "what does this table or column mean", "which models or tests failed", "what is our test coverage", "who owns this model", "how long does this model take to run", "is this source fresh", "what changed since the last run", "which metrics are defined", "is this model public or contracted", or wants the Paradime catalog refreshed. Not for upstream or downstream impact analysis (use lineage-dependencies), not for running SQL on warehouse data (use sql-query), not for tables dbt does not manage (use warehouse-metadata), and not for Bolt schedule or run status (use bolt-pipeline-status).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -27,7 +27,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
    this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and list
    `discovery:read` in `capabilities`. That is the "Discovery API Viewer" capability, chosen
    when the API key is created.
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 Two preconditions apply to both backends:
 

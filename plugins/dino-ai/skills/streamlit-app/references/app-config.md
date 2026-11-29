@@ -84,4 +84,4 @@ When the user needs something `APP` cannot express (a second page, a custom calc
 
 ## Versions
 
-`requirements.txt` pins `streamlit==1.65.0`, `pandas==2.3.3`, `altair==6.2.2`, installed from PyPI. The template was run on Python 3.10 with exactly these. If you change a pin, reinstall into a fresh virtual environment and run the app before handing it over.
+`requirements.txt` pins `streamlit==1.65.0`, `pandas==2.3.3`, `altair==6.2.2`, installed from PyPI. The template was run on Python 3.11 with exactly these. If you change a pin, reinstall into a fresh virtual environment and run the app before handing it over.

@@ -1,0 +1,13 @@
+# Administration API: Workspaces. Account API key only, Enterprise plan, Workspace admin.
+# Send with --no-workspace: this operation takes no X-Paradime-Workspace header.
+# The same input again returns the same workspace.
+# Variables: {"input": {"name": "Marketing analytics", "dbtVersion": "1.11"}}  (dbtVersion optional: latest)
+mutation CreateWorkspace($input: CreateWorkspaceInput!) {
+  createWorkspace(input: $input) {
+    workspace {
+      uid
+      name
+      dbtVersion
+    }
+  }
+}

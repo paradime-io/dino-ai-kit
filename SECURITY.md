@@ -4,7 +4,7 @@
 
 Please do not open a public GitHub issue for a security problem.
 
-Report it privately through [GitHub's vulnerability reporting](https://github.com/paradime-io/paradime-dino-ai-kit/security/advisories/new) for this repository, or email [support@paradime.io](mailto:support@paradime.io) with "Security" in the subject. Include what you found, how to reproduce it, and the impact you expect. We will confirm receipt and tell you what happens next.
+Report it privately through [GitHub's vulnerability reporting](https://github.com/paradime-io/dino-ai-kit/security/advisories/new) for this repository, or email [support@paradime.io](mailto:support@paradime.io) with "Security" in the subject. Include what you found, how to reproduce it, and the impact you expect. We will confirm receipt and tell you what happens next.
 
 Vulnerabilities in the Paradime platform itself, as opposed to this kit, go to the same address.
 
@@ -39,4 +39,4 @@ Markdown skills, a plugin with hooks, standard-library Python scripts, shell and
 
 ## Supply chain
 
-Install the kit from the official repository, `paradime-io/paradime-dino-ai-kit`, or from a plugin directory listing published by Paradime. The installers download nothing except, when asked with `--with-cli`, the `paradime-io` package from PyPI.
+Install the kit from the official repository, `paradime-io/dino-ai-kit`, or from a plugin directory listing published by Paradime. The installers download nothing except, when asked with `--with-cli`, the `paradime-io` package from PyPI.

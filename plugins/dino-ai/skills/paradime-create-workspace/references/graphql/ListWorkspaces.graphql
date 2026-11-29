@@ -1,0 +1,24 @@
+# Administration API: Workspaces. Every workspace the key can reach, with its settings.
+# Needs Workspace admin or Workspace metadata viewer. Send with --no-workspace.
+# Variables: {"first": 100, "after": null}
+query ListWorkspaces($first: Int, $after: String) {
+  workspaces(first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        uid
+        name
+        createdAt
+        dbtVersion
+        supportedDbtVersions
+        dbtPartialParsing
+        defaultBranch
+        scheduleDeploymentBranch
+      }
+    }
+  }
+}

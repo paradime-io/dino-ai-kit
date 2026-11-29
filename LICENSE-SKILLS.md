@@ -1,4 +1,4 @@
-# Paradime DinoAI Skills License
+# Paradime Skills License
 
 Copyright © 2026 Paradime Labs, Inc. All rights reserved.
 

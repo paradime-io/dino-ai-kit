@@ -1,0 +1,23 @@
+# Administration API: Warehouse connections. Enterprise plan, Warehouse connections admin.
+# Send with --workspace <uid>. Tests the connection, then saves it; a refused one saves nothing.
+# Use this file only for input that holds no secret value: a DEVELOPMENT_SHARED connection, or
+# secrets given as secret-manager references. See references/warehouse-connections.md.
+# Variables: {"input": {"scope": "DEVELOPMENT_SHARED", "name": "Snowflake development", "targetName": "dev",
+#             "adapter": {"snowflake": {"account": "acme-xy12345", "useKeyPairAuth": true}}}}
+mutation CreateConnection($input: CreateWarehouseConnectionInput!) {
+  createWarehouseConnection(input: $input) {
+    warehouseConnection {
+      scope
+      connectionId
+      type
+      isDefault
+      name
+      targetName
+      threads
+      updatedAt
+      environment {
+        slug
+      }
+    }
+  }
+}

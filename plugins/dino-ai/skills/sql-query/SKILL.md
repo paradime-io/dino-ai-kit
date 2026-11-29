@@ -1,7 +1,7 @@
 ---
 name: sql-query
 description: Runs one SQL query against the data warehouse connected to Paradime, with guard rails - every statement is checked by the kit's SQL guard first, read-only by default, one statement per call, a row limit of 100 that never goes above Paradime's 1,000-row cap, and write statements only after the user approves the exact text. Use when the user asks to "query the warehouse", "run this SQL", "how many rows or orders or users", "show me the top N", "check the data in this table", "profile this column", "what are the distinct values", or needs numbers from Snowflake, BigQuery, Databricks, Redshift, Trino, ClickHouse, SQL Server, Microsoft Fabric or DuckDB through Paradime. Not for dbt descriptions, tests, owners or run status (use discovery-metadata), not for listing schemas, tables and columns (use warehouse-metadata), not for lineage (use lineage-dependencies), and not for charts or apps built from a result (use data-visualization, streamlit-app or react-data-app).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -43,7 +43,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
    needs the "DinoAI agent API" capability. The public GraphQL API and the Python SDK have no
    endpoint that runs SQL, so over the API a DinoAI agent (an AI agent that runs inside the
    Paradime workspace) runs the statement with its SQL Execution Tool and relays the result.
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 The guard (`sql_guard.py`) runs locally and is used with both backends. Read
 [references/agent-route.md](references/agent-route.md) before the first query over the API
@@ -90,22 +90,28 @@ values exist, and whether amounts are in cents.
 ### 4. Check it with the guard
 
 ```bash
-python3 "$KIT/scripts/sql_guard.py" check --file query.sql --dialect snowflake
+python3 "$KIT/scripts/sql_guard.py" check --file query.sql --dialect snowflake --limit-argument   # MCP route
+python3 "$KIT/scripts/sql_guard.py" check --file query.sql --dialect snowflake                    # API route
 # or: --sql "select ..."      optional: --limit 500
 ```
 
+On the MCP route always pass `--limit-argument`: `run_sql_query` refuses a `LIMIT` clause in the
+SQL and takes the row limit as its own `limit` argument, so the guard keeps the limit out of `sql`
+(moving a trailing `LIMIT n` there into `limit.value`) and hands it to you as a number.
+
 Always pass `--dialect`. For SQL Server, Microsoft Fabric and Synapse pass `tsql`, `sqlserver`,
 `fabric` or `synapse`: those have no `LIMIT` clause, so the guard adds none and warns when
-`SELECT TOP n` is missing. Add the `TOP` yourself.
+`SELECT TOP n` is missing. Add the `TOP` yourself on the API route; on the MCP route the tool's
+`limit` argument bounds the rows, so leave `TOP` out.
 
 The guard prints one JSON object. Exit code 0 means the statement may run, 1 means it is blocked.
 
 | Field | Use |
 | - | - |
 | `allowed` | `false`: do not run it. `reasons` says why |
-| `sql` | the statement to run, with `LIMIT` added or lowered |
+| `sql` | the statement to run: with `LIMIT` added or lowered, or with `--limit-argument`, with no `LIMIT` |
 | `read_only`, `statement_type` | what the guard classified it as |
-| `limit.value`, `limit.applied`, `limit.note` | the row limit in force. Keep `value` for step 6 |
+| `limit.value`, `limit.applied`, `limit.note` | the row limit in force. Keep `value` for step 6; on the MCP route it is the tool's `limit` argument |
 | `warnings` | fix these before running (for example `SELECT *`, or a missing `TOP`) |
 
 What the guard does to limits: no limit present, it appends `LIMIT 100` (or `--limit`); a
@@ -121,8 +127,9 @@ such a statement as a write yourself.
 
 ### 5. Run the guarded statement
 
-- **MCP**: call `run_sql_query` with the guard's `sql` value. Follow the tool's own schema for
-  argument names.
+- **MCP**: call `run_sql_query` with the guard's `sql` as `query` and its `limit.value` as
+  `limit`. The tool's default limit is 10 rows, so never leave `limit` out. If the tool's schema
+  in this session names its arguments differently, follow the schema.
 - **API**, when the result should be kept as a dataset: `dataset.py fetch` runs the guard
   itself, has a DinoAI agent run the statement, and stores the result.
   ```bash
@@ -210,7 +217,7 @@ write, fix the statement (see step 3 of the workflow).
 | - | - |
 | Guard exit 1, "Found N statements" | Split it and run one statement at a time |
 | Guard exit 1, "Not a read-only statement" on a query you meant as a read | A column or alias named like a write keyword. Qualify or quote it |
-| `run_sql_query` returns nothing or an integration error | No warehouse is connected to the workspace, or the user's role cannot use it. Use `paradime-setup` |
+| `run_sql_query` returns nothing or an integration error | No warehouse is connected to the workspace, or the user's role cannot use it. Use `paradime-connect` |
 | The agent says it has no SQL tool | The SQL Execution Tool is off. A workspace admin enables it in Settings, DinoAI |
 | Query timed out | Narrow the date range, aggregate more, select fewer columns. Do not just rerun it |
 | Syntax error near `LIMIT` | A T-SQL warehouse checked without `--dialect`. Recheck with the dialect and use `TOP` |

@@ -16,9 +16,9 @@
 
 set -euo pipefail
 
-REPO="paradime-io/paradime-dino-ai-kit"
-MARKETPLACE="paradime-dino-ai-kit"
-PLUGIN="paradime-dino-ai"
+REPO="paradime-io/dino-ai-kit"
+MARKETPLACE="paradime"
+PLUGIN="paradime"
 DOCS="https://github.com/${REPO}#readme"
 
 CHECK_ONLY=0 WITH_CLAUDE=0 WITH_CODEX=0 WITH_CLI=0
@@ -58,8 +58,8 @@ have() { command -v "$1" >/dev/null 2>&1; }
 PYTHON=""
 find_python() {
   local candidate
-  for candidate in python3 python; do
-    if have "$candidate" && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then
+  for candidate in python3 python python3.13 python3.12 python3.11; do
+    if have "$candidate" && "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
       PYTHON="$candidate"
       return 0
     fi
@@ -73,7 +73,7 @@ step "Prerequisites"
 if find_python; then
   ok "Python $("$PYTHON" -c 'import platform; print(platform.python_version())') ($PYTHON)"
 else
-  fail "Python 3.9 or later is required for the kit's scripts and hooks."
+  fail "Python 3.11 or later is required for the kit's scripts and hooks."
   FAILED=1
 fi
 if have git; then ok "git"; else warn "git not found (needed to install from this repository)"; fi
@@ -85,7 +85,7 @@ elif [[ -f "$HOME/.paradime/credentials" ]]; then
   ok "API credentials found in ~/.paradime/credentials"
 else
   warn "No Paradime API credentials found. This is fine if you use the Paradime MCP server."
-  echo "         To add them, ask your agent to run the paradime-setup skill, or see $DOCS"
+  echo "         To add them, ask your agent to run the paradime-connect skill, or see $DOCS"
 fi
 if have paradime; then
   ok "Paradime CLI installed"
@@ -105,7 +105,7 @@ if have claude; then
   if [[ $WITH_CLAUDE -eq 1 && $CHECK_ONLY -eq 0 ]]; then
     claude plugin marketplace add "$REPO" || true
     CONFIG=()
-    if [[ -n "$MCP_URL" ]]; then CONFIG=(--config "paradime_mcp_url=$MCP_URL"); fi
+    if [[ -n "$MCP_URL" ]]; then CONFIG=(--config "mcp_url=$MCP_URL"); fi
     if claude plugin install "${PLUGIN}@${MARKETPLACE}" "${CONFIG[@]+"${CONFIG[@]}"}"; then
       ok "Claude Code: plugin installed"
       if [[ -n "$MCP_URL" ]]; then
@@ -140,5 +140,5 @@ fi
 
 step "Next"
 echo "  Cursor and Grok: see the install steps in $DOCS"
-echo "  Then ask your agent: \"Set up Paradime\" or \"What is the state of our data pipelines?\""
+echo "  Then ask your agent: \"Connect to Paradime\" or \"What is the state of our data pipelines?\""
 exit "$FAILED"

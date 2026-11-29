@@ -13,7 +13,7 @@ sys.path.insert(0, str(KIT_ROOT / "scripts"))
 
 import paradime_api  # noqa: E402  (needs the path above)
 
-PLUGIN_NAME = "paradime-dino-ai"
+PLUGIN_NAME = "paradime"
 ROUTING_ENV = "DINO_AI_ROUTING"
 
 BACKEND_RULE = (
@@ -45,7 +45,7 @@ def routing_context(skill: str, summary: str) -> str:
 
 
 # Claude Code hands each plugin option to hooks as CLAUDE_PLUGIN_OPTION_<KEY>.
-MCP_URL_OPTIONS = ("CLAUDE_PLUGIN_OPTION_PARADIME_MCP_URL", "CLAUDE_PLUGIN_OPTION_paradime_mcp_url")
+MCP_URL_OPTIONS = ("CLAUDE_PLUGIN_OPTION_MCP_URL", "CLAUDE_PLUGIN_OPTION_mcp_url")
 
 
 def mcp_status(env: Optional[Mapping[str, str]] = None) -> Optional[str]:
@@ -73,7 +73,7 @@ def session_context(env: Optional[Mapping[str, str]] = None, home: Optional[Path
         f"Paradime API credentials: {api_status(env, home)}. Paradime CLI: {cli}.\n"
         + (f"{mcp}\n" if mcp else "")
         + "If there are no Paradime MCP tools and the API credentials are not configured, "
-        "use the `paradime-setup` skill before any data work."
+        "use the `paradime-connect` skill before any data work."
     )
 
 

@@ -9,19 +9,20 @@ The plugin holds no warehouse credentials and asks for none. It reaches your dat
 In Claude Code:
 
 ```
-/plugin install paradime-dino-ai --marketplace paradime-io/paradime-dino-ai-kit
+/plugin install paradime-io --marketplace paradime-io/dino-ai-kit
 ```
 
-Claude Code then asks for your **Paradime MCP server URL** (Paradime → **Settings → MCP Access**). After that, run `/mcp` and authenticate `plugin:paradime-dino-ai:paradime`.
+Claude Code then asks for your **Paradime MCP server URL** (Paradime → **Settings → MCP Access**). After that, run `/mcp` and authenticate `plugin:paradime:paradime`.
 
-Codex, Cursor and Grok: see the [repository README](https://github.com/paradime-io/paradime-dino-ai-kit#install).
+Codex, Cursor and Grok: see the [repository README](https://github.com/paradime-io/dino-ai-kit#install).
 
 ## Skills
 
 | Skill | Use it to |
 | - | - |
 | `paradime-router` | Pick the backend and the skill for any data request |
-| `paradime-setup` | Connect the MCP server, set up an API key, fix a broken connection |
+| `paradime-connect` | Connect the MCP server, set up an API key, fix a broken connection |
+| `paradime-create-workspace` | Create a Paradime workspace and finish its setup: repository, warehouse connections, environments, users |
 | `sql-query` | Run a SQL query with controls and limits |
 | `warehouse-metadata` | List databases, schemas, tables and columns in the connected warehouse |
 | `discovery-metadata` | Query dbt metadata: models, tests, sources, ownership, freshness, run results |
@@ -29,22 +30,23 @@ Codex, Cursor and Grok: see the [repository README](https://github.com/paradime-
 | `bolt-pipeline-status` | See the current state of data pipelines |
 | `bolt-create-pipeline` | Create a Bolt pipeline |
 | `bolt-fix-pipeline` | Diagnose, fix and retry a failed pipeline |
-| `data-visualization` | Build charts and dashboards from SQL queries |
+| `claude-dashboard` | Build a dashboard inside Claude whose charts query Paradime each time it is opened |
+| `data-visualization` | Build charts and dashboards from SQL queries, as one HTML file |
 | `streamlit-app` | Create a Streamlit app from data |
 | `react-data-app` | Create a React app from data |
 | `dinoai-agents` | Build, deploy, run and schedule DinoAI Programmable Agents |
 
-In Claude Code a skill can be called by name, for example `/paradime-dino-ai:bolt-pipeline-status`. Usually you just ask, and the plugin picks.
+In Claude Code a skill can be called by name, for example `/paradime:bolt-pipeline-status`. Usually you just ask, and the plugin picks.
 
 ## Setup
 
-Ask your agent to **set up Paradime**, or do it by hand:
+Ask your agent to **connect to Paradime**, or do it by hand:
 
 - **MCP server**: the plugin declares it, named `paradime`. It needs your company's URL from **Settings → MCP Access** in Paradime:
 
   | Host | Where the URL goes |
   | - | - |
-  | Claude Code | `/plugin configure paradime-dino-ai@paradime-dino-ai-kit`, or `--config paradime_mcp_url=<url>` on `claude plugin install`; then `/mcp` → **Authenticate** |
+  | Claude Code | `/plugin configure paradime@paradime`, or `--config mcp_url=<url>` on `claude plugin install`; then `/mcp` → **Authenticate** |
   | Cursor | `PARADIME_MCP_URL`, set by a team admin under **Dashboard → Plugins → Configure** |
   | Grok | the `PARADIME_MCP_URL` environment variable |
   | Codex | not bundled: add a remote MCP server named `paradime` in Codex's own MCP configuration |
@@ -58,13 +60,13 @@ Check an API key with:
 python3 scripts/paradime_api.py check
 ```
 
-Requirements: Python 3.9 or later. On Windows, Git Bash for the hooks.
+Requirements: Python 3.11 or later. On Windows, Git Bash for the hooks.
 
 ## What is in the plugin
 
 ```text
 .claude-plugin/ .codex-plugin/ .cursor-plugin/ .grok-plugin/   one manifest per host
-skills/                     the thirteen skills
+skills/                     the fifteen skills
 hooks/prompt-hooks.json     Claude Code and Codex: session and prompt hooks
 hooks/cursor-hooks.json     Cursor: session hook
 rules/                      Cursor: always-on routing rule
@@ -104,10 +106,10 @@ The plugin sends nothing to Paradime or anyone else on its own. Network calls ha
 
 ## Support
 
-[Paradime support](https://docs.paradime.io/get-help/support) · [Developer docs](https://docs.paradime.io/developers) · [Issues](https://github.com/paradime-io/paradime-dino-ai-kit/issues)
+[Paradime support](https://docs.paradime.io/get-help/support) · [Developer docs](https://docs.paradime.io/developers) · [Issues](https://github.com/paradime-io/dino-ai-kit/issues)
 
 ## License
 
 Copyright © 2026 Paradime Labs, Inc.
 
-The skills in `skills/` are licensed under the [Paradime DinoAI Skills License](LICENSE-SKILLS.md). The rest of the plugin (manifests, hooks, scripts) is licensed under [Apache 2.0](LICENSE).
+The skills in `skills/` are licensed under the [Paradime Skills License](LICENSE-SKILLS.md). The rest of the plugin (manifests, hooks, scripts) is licensed under [Apache 2.0](LICENSE).

@@ -1,0 +1,26 @@
+# Administration API: Conventions, async jobs. Only the key that started a job can read it,
+# with the same --workspace <uid>. Poll every few seconds until SUCCEEDED or FAILED.
+# Variables: {"jobId": "k3j9x0q2m5n8p1r4t7w0y3a6c9e2g5h8"}
+query PollJob($jobId: String!) {
+  adminJob(jobId: $jobId) {
+    id
+    kind
+    status
+    failure {
+      code
+      reason
+    }
+    result {
+      __typename
+      ... on GitRepositoryConnectResult {
+        uri
+        provider
+        dbtProjectDir
+      }
+      ... on GitRepositoryCheckResult {
+        uri
+      }
+    }
+    updatedAt
+  }
+}

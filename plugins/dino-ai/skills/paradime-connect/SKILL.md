@@ -1,13 +1,15 @@
 ---
-name: paradime-setup
-description: Connects an AI coding agent to Paradime and fixes a connection that stopped working. Use when the user asks to set up, install, connect, configure or log in to Paradime or the DinoAI Kit, when a data request cannot run because there are no Paradime MCP tools and no working Paradime API credentials, or on errors such as 401 Unauthorized, missing PARADIME_API_ENDPOINT or PARADIME_API_SECRET, "This Account API key spans workspaces", a missing API key capability, or Paradime tools not showing up. Covers the Paradime MCP server for Claude Code, Codex, Cursor and Grok, account API keys, the paradime CLI, and choosing a workspace.
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+name: paradime-connect
+description: Connects an AI coding agent to an existing Paradime account and fixes a connection that stopped working. Use when the user asks to connect, install, configure or log in to Paradime or the DinoAI Kit, when a data request cannot run because there are no Paradime MCP tools and no working Paradime API credentials, or on errors such as 401 Unauthorized, missing PARADIME_API_ENDPOINT or PARADIME_API_SECRET, "This Account API key spans workspaces", a missing API key capability, or Paradime tools not showing up. Covers the Paradime MCP server for Claude Code, Codex, Cursor and Grok, account API keys, the paradime CLI, and choosing a workspace. Not for creating a new Paradime workspace or setting one up (paradime-create-workspace).
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
 ---
 
-# Paradime setup
+# Connect to Paradime
+
+This skill connects the agent to a Paradime account the user already has. A user with no workspace yet, or a workspace with no repository or warehouse connection, needs the `paradime-create-workspace` skill first.
 
 The kit reaches Paradime in two ways. Either one is enough to start; having both covers everything.
 
@@ -17,7 +19,7 @@ The kit reaches Paradime in two ways. Either one is enough to start; having both
 | Sign-in | The user signs in to Paradime in the browser (OAuth) | An admin generates a key in Paradime settings |
 | Acts as | The signed-in user, with their role | The key, with the capabilities it was given |
 | Good for | SQL queries, catalog search, lineage, dbt metadata, listing and triggering Bolt schedules, repository reads and pull requests | Everything in the Bolt, Discovery, DinoAI Agents and Administration APIs, including creating schedules and deploying agents |
-| Needs | An MCP-capable client | Python 3.9 or later |
+| Needs | An MCP-capable client | Python 3.11 or later |
 
 Recommend MCP first for someone who wants to ask questions of their data, and add an API key when they want to create pipelines or agents, or when their client cannot use remote MCP servers.
 
@@ -40,7 +42,7 @@ The server URL belongs to the user's Paradime company, so they have to copy it: 
 
 In Claude Code, Cursor and Grok the plugin already declares the server, named `paradime`; it only needs the URL. In Codex it is added by hand. Give the user the step to run: each one changes their own client configuration.
 
-- **Claude Code**: run `/plugin configure paradime-dino-ai@paradime-dino-ai-kit` and paste the URL into **Paradime MCP server URL** (Claude Code asks for it when the plugin is installed from `/plugin`; from the shell it is `claude plugin install paradime-dino-ai@paradime-dino-ai-kit --config paradime_mcp_url=<url>`). Restart Claude Code, run `/mcp`, select `plugin:paradime-dino-ai:paradime` and choose **Authenticate**. `claude mcp list` should show it connected.
+- **Claude Code**: run `/plugin configure paradime@paradime` and paste the URL into **Paradime MCP server URL** (Claude Code asks for it when the plugin is installed from `/plugin`; from the shell it is `claude plugin install paradime@paradime --config mcp_url=<url>`). Restart Claude Code, run `/mcp`, select `plugin:paradime:paradime` and choose **Authenticate**. `claude mcp list` should show it connected.
 - **Cursor**: a team admin sets `PARADIME_MCP_URL` for the plugin under **Dashboard → Plugins → Configure**. Each user then authenticates the server under **Settings → MCP**.
 - **Grok**: set `PARADIME_MCP_URL` in the environment Grok starts from (the shell profile), restart Grok, and complete the browser sign-in when the server is first used.
 - **Codex and other clients**: add a remote (HTTP) MCP server named `paradime` with that URL using the client's own MCP configuration, and complete the browser sign-in it starts. The client has to support remote MCP servers; one that only runs local stdio servers cannot connect.
@@ -104,7 +106,7 @@ Run one read that matters to the user and show the result. With MCP, call `list_
 | MCP: `401 Unauthorized` or authentication failed | The connection was disconnected or expired. Reauthenticate from the client; check **Settings → MCP Access** to see whether the client is still listed. |
 | MCP is connected but tools return nothing | The underlying integration is missing: a warehouse connection for `run_sql_query`, a repository for the file tools, at least one parse of the dbt project for catalog and lineage. The data team sets these up in Paradime. |
 | MCP tools do not appear | Restart the client; some cache the tool list at startup. In clients with a connector menu, make sure Paradime is enabled for the chat. |
-| Claude Code: `plugin:paradime-dino-ai:paradime` "URL is unset or invalid" | The plugin's URL option is empty. `/plugin configure paradime-dino-ai@paradime-dino-ai-kit`, then restart. |
+| Claude Code: `plugin:paradime:paradime` "URL is unset or invalid" | The plugin's URL option is empty. `/plugin configure paradime@paradime`, then restart. |
 | The agent used the wrong workspace | MCP: `switch_workspace`. API: `--workspace <uid>` or change `PARADIME_WORKSPACE_UID`. |
 | Agent runs are refused or SQL through an agent does nothing | DinoAI programmable agents must be enabled for the workspace, the key needs the "DinoAI agent API" capability, and an admin turns on the SQL Execution Tool under **Settings → DinoAI**. |
 

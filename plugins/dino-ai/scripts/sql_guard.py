@@ -8,6 +8,9 @@ The guard is the kit's control point for ad hoc SQL. It:
   passes --allow-write, which a skill does only after the user approved the
   exact statement;
 - makes sure a row limit applies, adding one or lowering one that is too high.
+  With --limit-argument it returns the limit as a value instead, for a tool
+  that takes it as an argument and refuses a LIMIT clause in the SQL (the
+  Paradime MCP tool run_sql_query).
 
 It parses just enough SQL to do that: comments, string literals and quoted
 identifiers are masked, then keywords are read by position and parenthesis
@@ -17,6 +20,7 @@ replacement for them.
 Usage:
     sql_guard.py check --sql "select * from analytics.orders"
     sql_guard.py check --file query.sql --limit 500 --dialect snowflake
+    sql_guard.py check --file query.sql --limit 500 --dialect snowflake --limit-argument
     echo "select 1" | sql_guard.py check --file -
 
 Prints one JSON object. Exit code 0 when the statement may run, 1 when it is
@@ -198,6 +202,7 @@ def check(
     dialect: Optional[str] = None,
     allow_write: bool = False,
     env: Optional[Mapping[str, str]] = None,
+    limit_argument: bool = False,
 ) -> Dict[str, Any]:
     env = os.environ if env is None else env
     apply_limit, max_limit = resolve_limits(env, limit)
@@ -206,7 +211,7 @@ def check(
         "statement_type": None,
         "read_only": False,
         "sql": None,
-        "limit": {"applied": False, "value": None, "max": max_limit, "note": None},
+        "limit": {"applied": False, "value": None, "max": max_limit, "note": None, "argument": limit_argument},
         "reasons": [],
         "warnings": [],
     }
@@ -273,6 +278,9 @@ def check(
         result["limit"]["note"] = f"{first} output is capped by Paradime at {PARADIME_ROW_CAP} rows."
         return result
 
+    if limit_argument:
+        return _limit_as_argument(result, statement, clean, words, apply_limit, max_limit)
+
     if (dialect or "").lower() in NO_LIMIT_CLAUSE_DIALECTS:
         result["limit"]["note"] = (
             f"This dialect has no LIMIT clause. Use SELECT TOP {apply_limit}; "
@@ -299,6 +307,36 @@ def check(
         result["sql"] = f"{statement.strip()}\nLIMIT {apply_limit}"
         result["limit"].update(applied=True, value=apply_limit, note=f"Added LIMIT {apply_limit}.")
 
+    if re.search(r"\bSELECT\s+\*", clean, re.IGNORECASE):
+        result["warnings"].append("SELECT * reads every column. Name the columns you need.")
+    return result
+
+
+def _limit_as_argument(
+    result: Dict[str, Any],
+    statement: str,
+    clean: str,
+    words: List[Tuple[str, int, int]],
+    apply_limit: int,
+    max_limit: int,
+) -> Dict[str, Any]:
+    """Move the row limit out of the SQL into `limit.value`, for the tool's limit argument."""
+    result["limit"]["applied"] = True
+    trailing = _TRAILING_LIMIT.search(clean.rstrip())
+    if trailing:
+        cut = len(clean.rstrip()) - len(trailing.group(0))
+        result["sql"] = statement[:cut].strip()
+        value = min(int(trailing.group(1)), max_limit)
+        result["limit"].update(
+            value=value, note=f"Moved LIMIT {trailing.group(1)} out of the SQL. Pass limit {value} to the tool."
+        )
+    else:
+        result["limit"].update(value=apply_limit, note=f"Pass limit {apply_limit} to the tool.")
+        if _has_top_level_limit(words):
+            result["warnings"].append(
+                "The statement bounds its rows with TOP, FETCH or a LIMIT that is not at the end. "
+                "Remove it and let the tool's limit argument bound the result."
+            )
     if re.search(r"\bSELECT\s+\*", clean, re.IGNORECASE):
         result["warnings"].append("SELECT * reads every column. Name the columns you need.")
     return result
@@ -334,6 +372,12 @@ def build_parser() -> argparse.ArgumentParser:
     check_parser.add_argument("--limit", type=int, help=f"Row limit to apply (default {DEFAULT_LIMIT}).")
     check_parser.add_argument("--dialect", help="Warehouse type, for example snowflake, bigquery or tsql.")
     check_parser.add_argument(
+        "--limit-argument",
+        action="store_true",
+        help="Keep LIMIT out of the SQL and return the row limit as limit.value, for a tool that "
+        "takes it as an argument (the Paradime MCP tool run_sql_query).",
+    )
+    check_parser.add_argument(
         "--allow-write",
         action="store_true",
         help="Allow a statement that is not read-only. Only after the user approved that exact statement.",
@@ -348,7 +392,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     except (ValueError, OSError) as error:
         print(f"Usage error: {error}", file=sys.stderr)
         return 64
-    result = check(sql, limit=args.limit, dialect=args.dialect, allow_write=args.allow_write)
+    result = check(
+        sql,
+        limit=args.limit,
+        dialect=args.dialect,
+        allow_write=args.allow_write,
+        limit_argument=args.limit_argument,
+    )
     print(json.dumps(result, indent=2))
     return 0 if result["allowed"] else 1
 

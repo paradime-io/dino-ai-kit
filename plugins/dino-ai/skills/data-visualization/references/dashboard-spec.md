@@ -17,7 +17,7 @@ python3 "<this skill>/assets/build_dashboard.py" --spec "$PROJECT/dashboard.json
 | `--template` | Another HTML template. Default: `dashboard_template.html` next to the script. |
 | `--check` | Validate the spec against the datasets and print warnings without writing a file. |
 
-Python 3.9 or later, standard library only. Exit code 0 when built, 1 when the spec or data has errors (listed on standard error, one per line, with the path into the spec), 64 on bad usage. Warnings (truncated or empty datasets, too many series, a line chart over a text column) do not stop the build; read them and fix the cause.
+Python 3.11 or later, standard library only. Exit code 0 when built, 1 when the spec or data has errors (listed on standard error, one per line, with the path into the spec), 64 on bad usage. Warnings (truncated or empty datasets, too many series, a line chart over a text column) do not stop the build; read them and fix the cause.
 
 ## Spec
 

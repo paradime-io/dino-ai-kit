@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paradime GraphQL API client for the DinoAI Kit skills.
 
-Standard library only, so it runs wherever the host agent has Python 3.9+,
+Standard library only, so it runs wherever the host agent has Python 3.11+,
 without installing the paradime-io SDK (which needs Python 3.11+).
 
 Credentials are resolved in this order and are never printed:
@@ -16,6 +16,7 @@ Usage:
     paradime_api.py workspaces
     paradime_api.py graphql --query-file q.graphql --variables '{"first": 10}'
     paradime_api.py graphql --query 'query { apiKeyIdentity { isValid } }'
+    paradime_api.py graphql --no-workspace --query-file CreateWorkspace.graphql --variables '{...}'
 
 Exit codes: 0 ok, 2 credentials missing or invalid, 3 transport or HTTP
 error, 4 the API answered with GraphQL errors, 64 bad usage.
@@ -28,7 +29,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 from urllib.parse import urlparse
@@ -52,7 +53,7 @@ ALLOW_CUSTOM_ENDPOINT_ENV = "PARADIME_ALLOW_CUSTOM_ENDPOINT"
 
 SETUP_HINT = (
     "Set PARADIME_API_ENDPOINT, PARADIME_API_SECRET and PARADIME_WORKSPACE_UID, "
-    "or run `paradime login`. The paradime-setup skill walks through it."
+    "or run `paradime login`. The paradime-connect skill walks through it."
 )
 
 
@@ -96,7 +97,7 @@ class Credentials:
     def headers(self, workspace_uid: Optional[str] = None) -> Dict[str, str]:
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": f"paradime-dino-ai-kit/{KIT_VERSION}",
+            "User-Agent": f"dino-ai-kit/{KIT_VERSION}",
         }
         if self.is_bearer:
             headers["Authorization"] = f"Bearer {self.api_secret}"
@@ -297,7 +298,12 @@ def cmd_graphql(args: argparse.Namespace) -> int:
         raise ValueError("Pass exactly one of --query or --query-file.")
     query = args.query or Path(args.query_file).read_text(encoding="utf-8")
     variables = _read_json_argument(args.variables, args.variables_file, "variables")
+    if args.no_workspace and args.workspace:
+        raise ValueError("Pass --workspace or --no-workspace, not both.")
     credentials = load_credentials(workspace_uid=args.workspace)
+    if args.no_workspace:
+        # Account-level operations such as createWorkspace take no workspace header.
+        credentials = replace(credentials, workspace_uid=None)
     _emit({"data": execute(credentials, query, variables, timeout=args.timeout)})
     return EXIT_OK
 
@@ -320,6 +326,11 @@ def build_parser() -> argparse.ArgumentParser:
     graphql.add_argument("--variables", help="Variables as a JSON object.")
     graphql.add_argument("--variables-file", help="File holding the variables, or - for stdin.")
     graphql.add_argument("--workspace", help="Workspace UID for this request.")
+    graphql.add_argument(
+        "--no-workspace",
+        action="store_true",
+        help=f"Send no {WORKSPACE_HEADER} header, for account-level operations such as createWorkspace.",
+    )
     graphql.set_defaults(handler=cmd_graphql)
     return parser
 

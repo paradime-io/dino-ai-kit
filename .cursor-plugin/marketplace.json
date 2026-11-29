@@ -1,5 +1,5 @@
 {
-  "name": "paradime-dino-ai-kit",
+  "name": "paradime",
   "owner": {
     "name": "Paradime"
   },
@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "paradime-dino-ai",
+      "name": "paradime",
       "source": "plugins/dino-ai",
       "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents."
     }

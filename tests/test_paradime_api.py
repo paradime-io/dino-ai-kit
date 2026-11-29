@@ -138,6 +138,31 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("topsecret", out.getvalue())
         self.assertTrue(json.loads(out.getvalue())["ok"])
 
+    def test_no_workspace_sends_no_workspace_header(self):
+        env = {
+            "PARADIME_API_ENDPOINT": ENDPOINT,
+            "PARADIME_API_SECRET": "prdm_cmp_x",
+            "PARADIME_WORKSPACE_UID": "ws1",
+            "HOME": str(empty_home()),
+        }
+        response = FakeResponse({"data": {"createWorkspace": {"workspace": {"uid": "new"}}}})
+        with mock.patch.dict("os.environ", env, clear=True), mock.patch(
+            "urllib.request.urlopen", return_value=response
+        ) as urlopen, mock.patch("sys.stdout", io.StringIO()), mock.patch.object(
+            Path, "home", return_value=Path(env["HOME"])
+        ):
+            code = paradime_api.main(["graphql", "--no-workspace", "--query", "mutation { a }"])
+        self.assertEqual(code, 0)
+        headers = {name.lower(): value for name, value in urlopen.call_args[0][0].header_items()}
+        self.assertNotIn("x-paradime-workspace", headers)
+        self.assertEqual(headers["authorization"], "Bearer prdm_cmp_x")
+
+    def test_no_workspace_and_workspace_together_is_a_usage_error(self):
+        env = {"PARADIME_API_ENDPOINT": ENDPOINT, "PARADIME_API_SECRET": "prdm_cmp_x", "HOME": str(empty_home())}
+        with mock.patch.dict("os.environ", env, clear=True), mock.patch("sys.stderr", io.StringIO()):
+            code = paradime_api.main(["graphql", "--no-workspace", "--workspace", "ws1", "--query", "query { a }"])
+        self.assertEqual(code, paradime_api.EXIT_USAGE)
+
     def test_missing_credentials_exit_code(self):
         home = empty_home()
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(Path, "home", return_value=home), mock.patch(

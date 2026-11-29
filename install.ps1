@@ -24,9 +24,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Repo = "paradime-io/paradime-dino-ai-kit"
-$Marketplace = "paradime-dino-ai-kit"
-$Plugin = "paradime-dino-ai"
+$Repo = "paradime-io/dino-ai-kit"
+$Marketplace = "paradime"
+$Plugin = "paradime"
 $Docs = "https://github.com/$Repo#readme"
 
 if ($Help) { Get-Help $PSCommandPath -Detailed; exit 0 }
@@ -53,9 +53,9 @@ function Test-Python($exe, $prefix, $minor) {
 
 Step "Prerequisites"
 foreach ($candidate in @(@("python3", @()), @("python", @()), @("py", @("-3")))) {
-  if (Test-Python $candidate[0] $candidate[1] 9) { $Python = $candidate[0]; $PythonArgs = $candidate[1]; break }
+  if (Test-Python $candidate[0] $candidate[1] 11) { $Python = $candidate[0]; $PythonArgs = $candidate[1]; break }
 }
-if ($Python) { Ok "Python found ($Python)" } else { Fail "Python 3.9 or later is required for the kit's scripts and hooks." }
+if ($Python) { Ok "Python found ($Python)" } else { Fail "Python 3.11 or later is required for the kit's scripts and hooks." }
 if (Have "bash") { Ok "bash (Git Bash)" } else { Fail "bash not found. Install Git for Windows: the kit's hooks run in Git Bash." }
 if (Have "git") { Ok "git" } else { Warn "git not found (needed to install from this repository)" }
 
@@ -67,7 +67,7 @@ if ($env:PARADIME_API_ENDPOINT -and $env:PARADIME_API_SECRET) {
   Ok "API credentials found in $CredentialsFile"
 } else {
   Warn "No Paradime API credentials found. This is fine if you use the Paradime MCP server."
-  Write-Host "         To add them, ask your agent to run the paradime-setup skill, or see $Docs"
+  Write-Host "         To add them, ask your agent to run the paradime-connect skill, or see $Docs"
 }
 if (Have "paradime") {
   Ok "Paradime CLI installed"
@@ -87,7 +87,7 @@ if (Have "claude") {
   if ($WithClaude -and -not $Check) {
     & claude plugin marketplace add $Repo
     $Config = @()
-    if ($McpUrl) { $Config = @("--config", "paradime_mcp_url=$McpUrl") }
+    if ($McpUrl) { $Config = @("--config", "mcp_url=$McpUrl") }
     & claude plugin install "$Plugin@$Marketplace" @Config
     if ($LASTEXITCODE -eq 0) {
       Ok "Claude Code: plugin installed"
@@ -113,5 +113,5 @@ if (Have "codex") {
 
 Step "Next"
 Write-Host "  Cursor and Grok: see the install steps in $Docs"
-Write-Host "  Then ask your agent: `"Set up Paradime`" or `"What is the state of our data pipelines?`""
+Write-Host "  Then ask your agent: `"Connect to Paradime`" or `"What is the state of our data pipelines?`""
 exit $script:Failed

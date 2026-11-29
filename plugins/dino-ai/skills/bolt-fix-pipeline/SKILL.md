@@ -1,7 +1,7 @@
 ---
 name: bolt-fix-pipeline
 description: Diagnoses and fixes a broken Paradime Bolt pipeline (a Bolt schedule whose run failed). Finds the failed run, reads its status, commands, the failing command's logs, the failed dbt models and tests, and the AI failure summary; classifies the cause (dbt compile or SQL error, test failure, source freshness, warehouse permission or credentials, git or branch, timeout, dependency); fixes it in the dbt project locally or through a DinoAI agent that opens a pull request; then retries the run after the user approves and watches it to the end. Also covers Fix with DinoAI, self-healing, and when to cancel a run. Use when the user says "the nightly run failed", "why did Bolt fail", "fix the pipeline", "debug this run", "run 15509 errored", "retry the failed run", "rerun from failure", "the dbt job is broken", "cancel the run", "a test is failing in production". Not for creating a schedule (bolt-create-pipeline) or a read-only overview of all pipelines (bolt-pipeline-status).
-license: Paradime DinoAI Skills License. See LICENSE-SKILLS.md
+license: Paradime Skills License. See LICENSE-SKILLS.md
 metadata:
   author: Paradime
   version: "0.1.0"
@@ -17,7 +17,7 @@ Use the first backend this session has. Never ask for warehouse credentials: Par
 
 1. **Paradime MCP tools** (`list_bolt_schedules`, `get_bolt_run_logs`, `trigger_bolt_schedule_run`, `trigger_bolt_schedule_run_with_overrides`, `read_file`, `ripgrep_search`, under any server name): call them directly.
 2. **Paradime API**: run the kit scripts. `KIT` is the kit root the session hook prints as `DinoAI Kit root`; without it, use `${CLAUDE_PLUGIN_ROOT}` or the folder two levels above this file. `python3 "$KIT/scripts/paradime_api.py" check` must print `"ok": true` and list `bolt:schedules:list` and `bolt:run:status`. Retrying, triggering and cancelling need a key made with the **Bolt schedules admin** capability group.
-3. Neither works: stop and use the `paradime-setup` skill.
+3. Neither works: stop and use the `paradime-connect` skill.
 
 `Q` below is `$KIT/skills/bolt-fix-pipeline/references/graphql`. Run a file with
 `python3 "$KIT/scripts/paradime_api.py" graphql --query-file "$Q/<Name>.graphql" --variables '{...}'`.

@@ -20,7 +20,7 @@ refresh_data.sh     re-runs every query through Paradime
 
 ## Run it
 
-Python 3.10 or later.
+Python 3.11 or later.
 
 ```bash
 python3 -m venv .venv
