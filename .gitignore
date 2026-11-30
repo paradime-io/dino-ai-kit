@@ -1,0 +1,33 @@
+# Credentials: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+credentials
+credentials.json
+secrets.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Build output of scripts/package.py
+dist/
+
+# Datasets fetched while trying the skills in this repo
+/data/
+/queries/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

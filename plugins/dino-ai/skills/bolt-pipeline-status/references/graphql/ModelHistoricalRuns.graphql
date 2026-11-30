@@ -1,0 +1,21 @@
+query ModelHistoricalRuns(
+  $environmentSlug: String!
+  $uniqueId: String
+  $lastRunCount: Int
+) {
+  environment(slug: $environmentSlug) {
+    applied {
+      modelHistoricalRuns(uniqueId: $uniqueId, lastRunCount: $lastRunCount) {
+        name
+        runId
+        runElapsedTime
+        generatedAt
+        executionTime
+        executeStartedAt
+        executeCompletedAt
+        status
+        adapterResponse
+      }
+    }
+  }
+}

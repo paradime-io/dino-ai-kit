@@ -1,0 +1,28 @@
+query FailedModelsAndTests($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: $first, filter: { lastRunStatus: "error" }) {
+        edges {
+          node {
+            name
+            executionInfo {
+              lastRunId
+              lastRunError
+            }
+          }
+        }
+      }
+      tests(first: $first, filter: { status: "fail" }) {
+        edges {
+          node {
+            name
+            executionInfo {
+              lastRunId
+              lastFailures
+            }
+          }
+        }
+      }
+    }
+  }
+}

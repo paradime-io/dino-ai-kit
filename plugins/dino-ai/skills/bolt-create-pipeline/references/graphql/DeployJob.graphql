@@ -1,0 +1,25 @@
+query DeployJob($jobId: String!) {
+  adminJob(jobId: $jobId) {
+    id
+    status
+    failure {
+      code
+      reason
+    }
+    result {
+      ... on DeployBoltSchedulesResult {
+        gitHash
+        schedules(first: 100) {
+          totalCount
+          edges {
+            node {
+              slug
+              source
+              failureReason
+            }
+          }
+        }
+      }
+    }
+  }
+}

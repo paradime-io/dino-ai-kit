@@ -1,0 +1,13 @@
+query PublicModels($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    definition {
+      models(first: $first, filter: { access: "public" }) {
+        edges {
+          node {
+            name
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+query ModelEvolution(
+  $environmentSlug: String!
+  $uniqueId: String!
+  $lastRunCount: Int!
+  $withCatalog: Boolean!
+) {
+  environment(slug: $environmentSlug) {
+    applied {
+      modelHistoricalRuns(
+        uniqueId: $uniqueId
+        lastRunCount: $lastRunCount
+        withCatalog: $withCatalog
+      ) {
+        runId
+        status
+        generatedAt
+        compiledCode
+        catalog {
+          rowCount
+          sizeBytes
+          columns {
+            name
+            type
+          }
+        }
+      }
+    }
+  }
+}

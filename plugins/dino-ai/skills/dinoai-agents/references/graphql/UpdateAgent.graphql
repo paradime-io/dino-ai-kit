@@ -1,0 +1,8 @@
+mutation UpdateAgent($input: UpdateDinoAiAgentDefinitionInput!) {
+  updateDinoAiAgentDefinition(input: $input) {
+    dinoAiAgentDefinition {
+      slug
+      updatedAt
+    }
+  }
+}

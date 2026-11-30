@@ -1,0 +1,27 @@
+{
+  "description": "Paradime DinoAI Kit: route data work through Paradime.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/run_python.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/router/session_start.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/run_python.sh\" \"${CLAUDE_PLUGIN_ROOT}/scripts/router/prompt_filter.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

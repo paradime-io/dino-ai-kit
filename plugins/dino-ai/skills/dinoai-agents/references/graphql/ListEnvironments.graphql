@@ -1,0 +1,22 @@
+query ListEnvironments($type: EnvironmentType) {
+  workspace {
+    environments(type: $type) {
+      totalCount
+      edges {
+        node {
+          slug
+          type
+          name
+          isDefault
+          branch
+          dbtVersion
+          hasWarehouseConnection
+          variableNames
+          deferEnvironment {
+            slug
+          }
+        }
+      }
+    }
+  }
+}

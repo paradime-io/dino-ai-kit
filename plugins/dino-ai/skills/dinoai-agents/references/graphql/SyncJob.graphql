@@ -1,0 +1,19 @@
+query SyncJob($jobId: String!) {
+  adminJob(jobId: $jobId) {
+    status
+    failure {
+      code
+      reason
+    }
+    result {
+      ... on DinoAiAgentSyncResult {
+        added
+        updated
+        skipped
+        branch
+        commitSha
+        isFetched
+      }
+    }
+  }
+}

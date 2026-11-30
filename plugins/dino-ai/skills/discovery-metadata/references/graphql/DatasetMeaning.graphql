@@ -1,0 +1,33 @@
+query DatasetMeaning($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(
+        first: $first
+        filter: {
+          database: "analytics"
+          schema: "prod"
+          identifier: "customers"
+        }
+      ) {
+        edges {
+          node {
+            name
+            description
+            tags
+            meta
+            catalog {
+              rowCount
+              sizeBytes
+              lastModified
+              columns {
+                name
+                description
+                type
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

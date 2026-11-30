@@ -1,0 +1,14 @@
+query ModelAccess($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    definition {
+      models(first: $first) {
+        edges {
+          node {
+            name
+            access
+          }
+        }
+      }
+    }
+  }
+}

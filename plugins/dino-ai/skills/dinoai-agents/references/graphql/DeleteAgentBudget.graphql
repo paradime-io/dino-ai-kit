@@ -1,0 +1,9 @@
+mutation DeleteAgentBudget($input: DeleteConsumptionBudgetInput!) {
+  deleteConsumptionBudget(input: $input) {
+    consumptionBudget {
+      scope
+      agentSlug
+      monthlyAllowance
+    }
+  }
+}

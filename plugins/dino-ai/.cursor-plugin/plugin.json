@@ -1,0 +1,40 @@
+{
+  "name": "paradime",
+  "displayName": "Paradime DinoAI",
+  "version": "0.1.0",
+  "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents.",
+  "author": {
+    "name": "Paradime"
+  },
+  "homepage": "https://docs.paradime.io/products/dino-ai",
+  "repository": "https://github.com/paradime-io/dino-ai-kit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "paradime",
+    "dinoai",
+    "dbt",
+    "bolt",
+    "sql",
+    "data",
+    "lineage",
+    "analytics"
+  ],
+  "logo": "assets/logo.svg",
+  "skills": "./skills/",
+  "rules": "./rules/",
+  "hooks": "./hooks/cursor-hooks.json",
+  "mcpServers": "./mcp/cursor.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "PARADIME_MCP_URL": {
+        "type": "string",
+        "title": "Paradime MCP server URL",
+        "description": "Your company's Paradime MCP server URL, from Settings > MCP Access in Paradime (https://mcp-<region>.paradime.io/company/<company-token>/mcp)."
+      }
+    },
+    "required": [
+      "PARADIME_MCP_URL"
+    ]
+  }
+}

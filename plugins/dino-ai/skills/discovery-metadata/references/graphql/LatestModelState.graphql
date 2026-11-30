@@ -1,0 +1,31 @@
+query LatestModelState($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: $first) {
+        edges {
+          node {
+            uniqueId
+            compiledCode
+            database
+            schema
+            alias
+            materializedType
+            executionInfo {
+              lastRunId
+              lastRunScheduleSlug
+              lastRunStatus
+              lastRunError
+              lastRunGeneratedAt
+              lastSuccessRunId
+              lastSuccessScheduleSlug
+              executeStartedAt
+              executeCompletedAt
+              executionTime
+              runElapsedTime
+            }
+          }
+        }
+      }
+    }
+  }
+}

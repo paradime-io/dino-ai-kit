@@ -1,0 +1,18 @@
+query Budgets($scopes: [ConsumptionBudgetScope!]) {
+  consumptionBudgets(scopes: $scopes) {
+    totalCount
+    edges {
+      node {
+        scope
+        workspace {
+          uid
+          name
+        }
+        userUid
+        agentSlug
+        monthlyAllowance
+        updatedAt
+      }
+    }
+  }
+}

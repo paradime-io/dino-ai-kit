@@ -1,0 +1,9 @@
+mutation SyncAgents($input: SyncDinoAiAgentDefinitionsFromCodeInput!) {
+  syncDinoAiAgentDefinitionsFromCode(input: $input) {
+    job {
+      id
+      kind
+      status
+    }
+  }
+}

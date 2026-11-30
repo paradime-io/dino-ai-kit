@@ -1,0 +1,23 @@
+query DefinedMetrics($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    definition {
+      metrics(first: $first) {
+        edges {
+          node {
+            name
+            label
+            description
+            metricType
+            typeParams
+            filter
+            tags
+            parents {
+              name
+              resourceType
+            }
+          }
+        }
+      }
+    }
+  }
+}

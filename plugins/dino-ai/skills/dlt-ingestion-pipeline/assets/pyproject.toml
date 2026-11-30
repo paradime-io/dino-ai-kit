@@ -1,0 +1,19 @@
+# Put this file at the dbt project root, next to dbt_project.yml: Bolt runs
+# schedule commands from there. Pin exact versions, run `poetry install`,
+# and commit the poetry.lock it writes.
+[tool.poetry]
+name = "python-pipelines"
+version = "0.1.0"
+description = "dlt ingestion pipelines run by Paradime Bolt"
+authors = ["Data team"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+# Replace snowflake with the destination the dbt project uses: bigquery,
+# databricks, redshift, postgres, motherduck. Pin the dlt version you tested.
+dlt = {extras = ["snowflake"], version = "<exact version>"}
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

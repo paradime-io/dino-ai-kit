@@ -1,0 +1,16 @@
+mutation SetGraph($input: SetDinoAiAgentGraphInput!) {
+  setDinoAiAgentGraph(input: $input) {
+    workspace {
+      dinoAiAgentDefinition(slug: "pipeline-lead") {
+        slug
+        agentsSquad {
+          edges {
+            node {
+              slug
+            }
+          }
+        }
+      }
+    }
+  }
+}

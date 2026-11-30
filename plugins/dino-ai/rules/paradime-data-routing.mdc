@@ -1,0 +1,23 @@
+---
+description: Route data work through Paradime with the DinoAI Kit skills
+alwaysApply: true
+---
+
+When a request needs data, metadata, a data pipeline or a data agent, handle it through Paradime with the DinoAI Kit skills, and load the matching skill before acting:
+
+- An answer from the data warehouse, or a SQL statement to run: `sql-query`
+- Databases, schemas, tables and columns in the warehouse: `warehouse-metadata`
+- dbt models, sources, tests, ownership, freshness: `discovery-metadata`
+- Upstream and downstream dependencies, impact of a change: `lineage-dependencies`
+- What ran, what is running, what failed: `bolt-pipeline-status`
+- A new or changed scheduled pipeline: `bolt-create-pipeline`
+- A failed pipeline run: `bolt-fix-pipeline`
+- A chart or dashboard file: `data-visualization`. A dashboard inside Claude: `claude-dashboard`
+- A Streamlit app: `streamlit-app`. A React app on data: `react-data-app`
+- An agent that analyses and delivers on its own (a Slack digest, an analyst in Slack, a metric alert), or any DinoAI agent: `dinoai-agents`
+- Loading data from an API, database, files or SaaS tool into the warehouse: `dlt-ingestion-pipeline`
+- Anything else about data, or when unsure: `paradime-router`
+- No Paradime connection yet: `paradime-connect`
+- A new Paradime workspace, or finishing one's setup: `paradime-create-workspace`
+
+Use Paradime MCP tools when this session has them, otherwise the kit's scripts. Do not connect to the warehouse directly and do not ask for warehouse credentials. Work on application code that touches no data platform is not covered by this rule.

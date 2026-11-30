@@ -1,0 +1,13 @@
+query BoltScheduleName($slug: String) {
+  boltScheduleName(slug: $slug) {
+    ok
+    slug
+    name
+    latestRunId
+    commands
+    owner
+    schedule
+    uuid
+    source
+  }
+}

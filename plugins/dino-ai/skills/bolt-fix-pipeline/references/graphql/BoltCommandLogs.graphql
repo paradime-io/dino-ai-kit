@@ -1,0 +1,10 @@
+query BoltCommandLogs($commandId: Int!, $cursor: String) {
+  boltCommandLogs(commandId: $commandId, cursor: $cursor) {
+    lines {
+      stream
+      line
+    }
+    cursor
+    finished
+  }
+}

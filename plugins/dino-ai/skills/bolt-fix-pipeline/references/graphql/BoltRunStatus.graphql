@@ -1,0 +1,15 @@
+query BoltRunStatus($runId: Int!) {
+  boltRunStatus(runId: $runId) {
+    ok
+    state
+    commands {
+      id
+      command
+      startDttm
+      endDttm
+      stdout
+      stderr
+      returnCode
+    }
+  }
+}

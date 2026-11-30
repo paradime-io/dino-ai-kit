@@ -1,0 +1,10 @@
+mutation SendDinoaiAgentMessage(
+  $agentSessionId: String!
+  $message: String!
+) {
+  sendDinoaiAgentMessage(agentSessionId: $agentSessionId, message: $message) {
+    ok
+    agentSessionId
+    status
+  }
+}

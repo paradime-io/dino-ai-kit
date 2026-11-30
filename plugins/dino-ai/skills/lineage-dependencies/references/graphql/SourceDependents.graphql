@@ -1,0 +1,22 @@
+query SourceDependents($environmentSlug: String!, $uniqueIds: [String]) {
+  environment(slug: $environmentSlug) {
+    applied {
+      sources(first: 10, filter: { uniqueIds: $uniqueIds }) {
+        edges {
+          node {
+            sourceName
+            name
+            loader
+            children {
+              uniqueId
+              name
+              resourceType
+              database
+              schema
+            }
+          }
+        }
+      }
+    }
+  }
+}

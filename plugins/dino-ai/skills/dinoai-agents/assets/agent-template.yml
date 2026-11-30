@@ -1,0 +1,66 @@
+# DinoAI Programmable Agent definition.
+# Save as .dinoai/agents/<name>.yml on the repository's default branch.
+# Every key below is from https://docs.paradime.io/products/dino-ai/programmable-agents/yaml-configuration
+# Delete the optional blocks you do not need. Do not add keys that are not here.
+
+# Required. Must equal the file name without .yml, or the agent refuses to run.
+# A nested file .dinoai/agents/team-a/my-agent.yml is referred to as team-a/my-agent.
+name: my-agent
+
+# Required. Schema version, currently 1.
+version: 1
+
+# Required. What the agent is. Injected into the system prompt each turn.
+role: >
+  One or two lines: the job title and the area it covers.
+
+# Required. What a successful run achieves. Put the numbered procedure here.
+goal: >
+  What the agent must produce, the steps in order, and when to stop.
+
+# Required. How the agent approaches problems: standing instructions, limits,
+# what to do when unsure. Unattended runs (API, Bolt) never ask questions, so
+# say which assumption to make and to state it.
+backstory: >
+  Working style, things it must never do, and who to hand off to.
+
+# Optional. Without this block the agent has every tool.
+# allowlist: only the listed tools. denylist: every tool except the listed ones.
+# Tool ids: references/tools.md. MCP server tools are mcp__<server>__<tool>,
+# or mcp__<server>__* for every tool of one server.
+tools:
+  mode: allowlist
+  list:
+    - read_file
+    - search_files_and_directories
+    - ripgrep_search
+
+# Optional. Names of agents this one may start with invoke_agent.
+# invoke_agent must also be in tools.list.
+# agents_squad:
+#   - test-maintainer
+
+# Optional. Post to a Slack channel. Needs the Slack integration and the
+# Paradime bot invited to the channel.
+# slack:
+#   channel: "#data-alerts"
+#   answer_in: thread     # thread (default) or channel
+#   updates: all          # all (default) or final
+
+# Optional. What the agent may do on GitHub pull requests and GitLab merge
+# requests. Defaults when omitted: comment and edit true, approve and merge false.
+# Set only the keys you change.
+# git_writes:
+#   comment: false
+#   edit: false
+
+# Optional. Model family slug. Omit to follow the workspace default.
+# model_family: anthropic
+
+# Optional. none is the only value: no fallback model answers when one fails.
+# fallback: none
+
+# Optional. Slug of the Agent environment (warehouse connection, dbt version,
+# partial parsing). Omit for the workspace default. An unknown slug fails the
+# session at startup.
+# environment: analytics-prod

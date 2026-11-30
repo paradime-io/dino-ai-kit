@@ -1,0 +1,23 @@
+# Administration API: Warehouse connections. Enterprise plan, Warehouse connections admin
+# (plus Environment admin for `environment`). Send with --workspace <uid>. Secrets never come back.
+# Variables: {"first": 100} or {"scope": "SCHEDULER", "first": 100}
+query ListConnections($scope: ConnectionScope, $first: Int) {
+  workspace {
+    warehouseConnections(scope: $scope, first: $first) {
+      totalCount
+      edges {
+        node {
+          scope
+          connectionId
+          type
+          isDefault
+          name
+          environment {
+            slug
+            type
+          }
+        }
+      }
+    }
+  }
+}

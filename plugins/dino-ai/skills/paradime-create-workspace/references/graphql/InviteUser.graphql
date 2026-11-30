@@ -1,0 +1,14 @@
+# Administration API: Users. Every plan, User access admin. Send with --workspace <uid>.
+# Sends the invitation email. An email that is already a member or invited is a CONFLICT.
+# Variables: {"input": {"email": "jamie@example.com", "accountType": "ADMIN"}}
+mutation InviteUser($input: CreateUserInput!) {
+  createUser(input: $input) {
+    user {
+      email
+      accountType
+      status
+      inviteStatus
+      invitedAt
+    }
+  }
+}

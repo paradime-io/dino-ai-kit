@@ -1,0 +1,5 @@
+mutation CancelBoltRun($scheduleRunId: Int!) {
+  cancelBoltRun(scheduleRunId: $scheduleRunId) {
+    ok
+  }
+}

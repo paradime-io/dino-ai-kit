@@ -1,0 +1,27 @@
+query ModelOwnership($environmentSlug: String!, $uniqueId: String!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: 1, filter: { uniqueId: $uniqueId }) {
+        edges {
+          node {
+            name
+            description
+            access
+            groupName
+          }
+        }
+      }
+    }
+    definition {
+      groups(first: 100) {
+        edges {
+          node {
+            name
+            ownerName
+            ownerEmail
+          }
+        }
+      }
+    }
+  }
+}

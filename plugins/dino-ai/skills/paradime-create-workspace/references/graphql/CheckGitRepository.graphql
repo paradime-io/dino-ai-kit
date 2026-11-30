@@ -1,0 +1,11 @@
+# Administration API: Git repositories. Checks, as a job, that the deploy key can push. Changes nothing.
+# Send with --workspace <uid>. Variables: {"input": {"uri": "git@github.com:acme/analytics.git"}}
+mutation CheckRepository($input: CheckGitRepositoryInput!) {
+  checkGitRepository(input: $input) {
+    job {
+      id
+      kind
+      status
+    }
+  }
+}

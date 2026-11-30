@@ -1,0 +1,23 @@
+# Administration API: Users. Every plan, User access admin or User access viewer. Send with --workspace <uid>.
+# Variables: {"status": ["ACTIVE", "INVITED"], "first": 100}
+query Users($status: [UserStatus!], $first: Int, $after: String) {
+  users(status: $status, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        email
+        uid
+        fullName
+        accountType
+        status
+        inviteStatus
+        invitedAt
+        lastLoginAt
+      }
+    }
+  }
+}

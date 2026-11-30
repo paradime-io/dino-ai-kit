@@ -1,0 +1,12 @@
+mutation CreateSchedule($input: CreateBoltScheduleDefinitionInput!) {
+  createBoltScheduleDefinition(input: $input) {
+    schedule {
+      slug
+      name
+      schedule
+      commands
+      isSuspended
+      updatedAt
+    }
+  }
+}

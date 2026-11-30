@@ -1,0 +1,54 @@
+query AncestorFreshness(
+  $environmentSlug: String!
+  $modelIds: [String]
+  $sourceIds: [String]
+  $seedIds: [String]
+  $snapshotIds: [String]
+) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: 100, filter: { uniqueIds: $modelIds }) {
+        edges {
+          node {
+            uniqueId
+            materializedType
+            executionInfo {
+              executeCompletedAt
+            }
+          }
+        }
+      }
+      sources(first: 100, filter: { uniqueIds: $sourceIds }) {
+        edges {
+          node {
+            uniqueId
+            sourceName
+            freshness {
+              maxLoadedAt
+            }
+          }
+        }
+      }
+      seeds(first: 100, filter: { uniqueIds: $seedIds }) {
+        edges {
+          node {
+            uniqueId
+            executionInfo {
+              executeCompletedAt
+            }
+          }
+        }
+      }
+      snapshots(first: 100, filter: { uniqueIds: $snapshotIds }) {
+        edges {
+          node {
+            uniqueId
+            executionInfo {
+              executeCompletedAt
+            }
+          }
+        }
+      }
+    }
+  }
+}

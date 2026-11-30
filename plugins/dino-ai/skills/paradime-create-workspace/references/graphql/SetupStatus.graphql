@@ -1,0 +1,37 @@
+# Administration API: Setup status. Every plan, Workspace admin or Workspace metadata viewer.
+# Reading it changes nothing. Send with --no-workspace and name the workspace in the variables.
+# Variables: {"workspaceUid": "q9w8e7r6t5y4u3i2"}
+query SetupStatus($workspaceUid: String) {
+  workspace(workspaceUid: $workspaceUid) {
+    name
+    setupStatus {
+      isComplete
+      steps {
+        step
+        status
+        isRequired
+        environmentSlug
+        agentIntegration
+        installUrl
+        detail
+      }
+      products {
+        codeIde {
+          status
+          missing
+          missingSuggested
+        }
+        bolt {
+          status
+          missing
+          missingSuggested
+        }
+        agent {
+          status
+          missing
+          missingSuggested
+        }
+      }
+    }
+  }
+}

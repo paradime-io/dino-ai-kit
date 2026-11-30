@@ -1,0 +1,20 @@
+query ModelLineage($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: $first) {
+        edges {
+          node {
+            name
+            ancestors(types: ["model", "source", "seed", "snapshot"]) {
+              uniqueId
+              name
+              resourceType
+              database
+              schema
+            }
+          }
+        }
+      }
+    }
+  }
+}

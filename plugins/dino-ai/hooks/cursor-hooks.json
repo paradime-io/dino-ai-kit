@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "bash ./scripts/run_python.sh ./scripts/router/session_start.py cursor"
+      }
+    ]
+  }
+}

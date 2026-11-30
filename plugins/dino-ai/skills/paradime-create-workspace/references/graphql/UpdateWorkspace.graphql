@@ -1,0 +1,15 @@
+# Administration API: Workspaces. Account API key only, Enterprise plan, Workspace admin.
+# Send with --no-workspace. Changes only the settings sent.
+# Variables: {"input": {"workspaceUid": "...", "defaultBranch": "main", "scheduleDeploymentBranch": "main"}}
+mutation UpdateWorkspace($input: UpdateWorkspaceInput!) {
+  updateWorkspace(input: $input) {
+    workspace {
+      uid
+      name
+      dbtVersion
+      dbtPartialParsing
+      defaultBranch
+      scheduleDeploymentBranch
+    }
+  }
+}

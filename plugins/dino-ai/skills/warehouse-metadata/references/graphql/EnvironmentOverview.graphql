@@ -1,0 +1,11 @@
+query EnvironmentOverview($environmentSlug: String!) {
+    environment(slug: $environmentSlug) {
+        dbtProjectName
+        adapterType
+        applied {
+            lastUpdatedAt
+            resourceCounts
+            packages
+        }
+    }
+}

@@ -1,0 +1,20 @@
+query BoltRunNodeExecutions($runId: Int!, $after: String) {
+  boltRunNodeExecutions(runId: $runId, first: 100, after: $after) {
+    edges {
+      node {
+        commandId
+        uniqueId
+        resourceType
+        status
+        message
+        failures
+        executionTime
+        adapterResponse
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

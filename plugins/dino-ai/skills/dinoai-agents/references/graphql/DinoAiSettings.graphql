@@ -1,0 +1,9 @@
+mutation DinoAiSettings($input: SetDinoAiWorkspaceSettingsInput!) {
+  setDinoAiWorkspaceSettings(input: $input) {
+    workspace {
+      dinoAiSettings {
+        sqlQueryToolEnabled
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+query ListBoltSchedules($offset: Int!, $limit: Int!, $showInactive: Boolean!) {
+  listBoltSchedules(offset: $offset, limit: $limit, showInactive: $showInactive) {
+    schedules {
+      slug
+      name
+      schedule
+      owner
+      lastRunAt
+      lastRunState
+      nextRunAt
+      id
+      uuid
+      source
+      turboCi {
+        enabled
+        deferredScheduleSlug
+        successfulRunOnly
+      }
+      deferredSchedule {
+        deferredScheduleSlug
+        enabled
+        successfulRunOnly
+      }
+      commands
+      gitBranch
+      notifications {
+        slackNotifications {
+          channel
+          events
+        }
+        emailNotifications {
+          channel
+          events
+        }
+      }
+    }
+    totalCount
+  }
+}

@@ -1,0 +1,18 @@
+# Administration API: Environments. Enterprise plan, Environment admin. Send with --workspace <uid>.
+# Always send a slug, so a retry returns the same environment instead of creating another.
+# Variables: {"input": {"type": "SCHEDULER", "name": "Staging", "slug": "staging", "branch": "develop"}}
+mutation CreateEnvironment($input: CreateEnvironmentInput!) {
+  createEnvironment(input: $input) {
+    environment {
+      slug
+      type
+      name
+      isDefault
+      branch
+      dbtVersion
+      deferEnvironment {
+        slug
+      }
+    }
+  }
+}

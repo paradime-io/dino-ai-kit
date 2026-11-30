@@ -1,0 +1,26 @@
+query TestCoverage($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      tests(first: $first) {
+        edges {
+          node {
+            name
+            columnName
+            testType
+            parents {
+              name
+              resourceType
+            }
+            executionInfo {
+              lastRunStatus
+              lastRunError
+              executeCompletedAt
+              executionTime
+              lastFailures
+            }
+          }
+        }
+      }
+    }
+  }
+}

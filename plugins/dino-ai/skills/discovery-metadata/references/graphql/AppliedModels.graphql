@@ -1,0 +1,20 @@
+query AppliedModels($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    applied {
+      models(first: $first) {
+        edges {
+          node {
+            name
+            uniqueId
+            materializedType
+            executionInfo {
+              lastSuccessRunId
+              executionTime
+              executeStartedAt
+            }
+          }
+        }
+      }
+    }
+  }
+}

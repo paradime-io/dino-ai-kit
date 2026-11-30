@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "paradime": {
+      "url": "${PARADIME_MCP_URL}"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+query ModelsByGroup($environmentSlug: String!, $first: Int!) {
+  environment(slug: $environmentSlug) {
+    definition {
+      models(first: $first, filter: { group: "finance" }) {
+        edges {
+          node {
+            name
+            groupName
+          }
+        }
+      }
+    }
+  }
+}

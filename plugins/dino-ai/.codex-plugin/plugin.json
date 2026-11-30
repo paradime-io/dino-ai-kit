@@ -1,0 +1,34 @@
+{
+  "name": "paradime",
+  "version": "0.1.0",
+  "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents.",
+  "author": {
+    "name": "Paradime",
+    "url": "https://www.paradime.io"
+  },
+  "homepage": "https://docs.paradime.io/products/dino-ai",
+  "repository": "https://github.com/paradime-io/dino-ai-kit",
+  "license": "Apache-2.0",
+  "keywords": ["paradime", "dinoai", "dbt", "bolt", "sql", "data", "lineage", "analytics"],
+  "skills": "./skills/",
+  "hooks": "./hooks/prompt-hooks.json",
+  "interface": {
+    "displayName": "Paradime DinoAI",
+    "shortDescription": "Data work through Paradime",
+    "longDescription": "Sixteen skills that send data work through Paradime instead of straight at your warehouse: run SQL with a read-only guard and row limits, read warehouse and dbt metadata, trace lineage, create, fix and monitor Bolt pipelines, build dashboards, Streamlit apps and React apps from query results, build dlt ingestion pipelines, build and deploy DinoAI agents that analyse data and post the results to Slack, and create and set up Paradime workspaces. Works with the Paradime MCP server or a Paradime API key. No warehouse credentials are stored or requested.",
+    "developerName": "Paradime Labs, Inc.",
+    "category": "Developer Tools",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://www.paradime.io",
+    "supportURL": "https://docs.paradime.io/get-help/support",
+    "privacyPolicyURL": "https://www.paradime.io/privacy-policy",
+    "termsOfServiceURL": "https://www.paradime.io/terms-of-service",
+    "defaultPrompt": [
+      "What is the state of our data pipelines?",
+      "Show revenue by month as a chart",
+      "What is downstream of stg_orders?"
+    ],
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg"
+  }
+}
