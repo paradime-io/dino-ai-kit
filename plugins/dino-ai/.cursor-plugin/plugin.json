@@ -2,7 +2,7 @@
   "name": "paradime",
   "displayName": "Paradime DinoAI",
   "version": "0.1.0",
-  "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents.",
+  "description": "DinoAI agents that analyse your data and post the results to Slack, plus guarded SQL, dbt metadata, lineage, Bolt pipelines, dlt ingestion, dashboards and data apps, all through Paradime.",
   "author": {
     "name": "Paradime"
   },

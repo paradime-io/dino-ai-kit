@@ -1,7 +1,7 @@
 {
   "name": "paradime",
   "version": "0.1.0",
-  "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents.",
+  "description": "DinoAI agents that analyse your data and post the results to Slack, plus guarded SQL, dbt metadata, lineage, Bolt pipelines, dlt ingestion, dashboards and data apps, all through Paradime.",
   "author": {
     "name": "Paradime",
     "url": "https://www.paradime.io"
@@ -14,8 +14,8 @@
   "hooks": "./hooks/prompt-hooks.json",
   "interface": {
     "displayName": "Paradime DinoAI",
-    "shortDescription": "Data work through Paradime",
-    "longDescription": "Sixteen skills that send data work through Paradime instead of straight at your warehouse: run SQL with a read-only guard and row limits, read warehouse and dbt metadata, trace lineage, create, fix and monitor Bolt pipelines, build dashboards, Streamlit apps and React apps from query results, build dlt ingestion pipelines, build and deploy DinoAI agents that analyse data and post the results to Slack, and create and set up Paradime workspaces. Works with the Paradime MCP server or a Paradime API key. No warehouse credentials are stored or requested.",
+    "shortDescription": "Data agents for Paradime",
+    "longDescription": "Build DinoAI agents that do data work on their own and deliver the result where your team is: a weekly metrics digest posted to Slack, an analyst that answers data questions in a Slack thread, an investigator that explains a metric that moved, a watchdog for late data, renewal notes on HubSpot accounts. Codex designs each agent, writes its definition, deploys it to your Paradime workspace, tests it and schedules it in Bolt.\n\nThe same plugin routes everyday data work through Paradime instead of straight at your warehouse: SQL with a read-only guard and row limits, warehouse and dbt metadata, lineage, Bolt pipelines (create, fix and monitor), dlt ingestion pipelines, dashboards, Streamlit and React data apps, and new Paradime workspaces.\n\nIt works with a Paradime API key or the Paradime MCP server, with the permissions Paradime gives that key or user. It stores and asks for no warehouse credentials. Changes such as triggering a run, deploying an agent or running a write statement are shown to you first.",
     "developerName": "Paradime Labs, Inc.",
     "category": "Developer Tools",
     "capabilities": ["Read", "Write"],
@@ -24,9 +24,9 @@
     "privacyPolicyURL": "https://www.paradime.io/privacy-policy",
     "termsOfServiceURL": "https://www.paradime.io/terms-of-service",
     "defaultPrompt": [
-      "What is the state of our data pipelines?",
-      "Show revenue by month as a chart",
-      "What is downstream of stg_orders?"
+      "Build an agent that posts last week's metrics to Slack every Monday",
+      "Build an agent that answers data questions in Slack",
+      "Why did last night's Bolt run fail? Fix it."
     ],
     "composerIcon": "./assets/logo.svg",
     "logo": "./assets/logo.svg"

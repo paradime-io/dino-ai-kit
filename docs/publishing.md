@@ -1,5 +1,7 @@
 # Publishing to the plugin directories
 
+The filled-in submission sheets for the first listing are in [listings/](listings/README.md).
+
 One plugin folder, `plugins/dino-ai/`, published under the name `paradime`. Each directory has its own route and its own rules. Requirements below were read from each vendor's documentation in November 2026; check the linked page before a release, because they change.
 
 ## Before any release
@@ -57,7 +59,7 @@ One plugin folder, `plugins/dino-ai/`, published under the name `paradime`. Each
   ```json
   {
     "name": "paradime",
-    "description": "Route data work through Paradime: guarded SQL, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents.",
+    "description": "DinoAI agents that analyse your data and post the results to Slack, plus guarded SQL, dbt metadata, lineage, Bolt pipelines, dlt ingestion, dashboards and data apps, all through Paradime.",
     "category": "database",
     "source": {
       "source": "url",
