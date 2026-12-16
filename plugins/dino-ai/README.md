@@ -1,6 +1,8 @@
 # Paradime DinoAI plugin
 
-Routes data work from your AI coding agent through [Paradime](https://www.paradime.io): SQL with a read-only guard and row limits, warehouse and dbt metadata, lineage, Bolt pipelines, dashboards, Streamlit and React data apps, and DinoAI agents. Works in Claude Code, OpenAI Codex, Cursor and Grok.
+Build DinoAI agents that do your data work on their own and deliver the result where your team already is: a weekly metrics digest in Slack, an analyst that answers `@Paradime` questions in the thread, an investigator that explains a metric that moved, a watchdog for late data, renewal notes in HubSpot. Your coding agent designs, deploys, tests and schedules them in [Paradime](https://www.paradime.io).
+
+The same plugin routes everyday data work through Paradime: SQL with a read-only guard and row limits, warehouse and dbt metadata, lineage, Bolt pipelines, dlt ingestion pipelines, dashboards, and Streamlit and React data apps. Works in Claude Code, OpenAI Codex, Cursor and Grok.
 
 The plugin holds no warehouse credentials and asks for none. It reaches your data through the Paradime MCP server (you sign in with your browser) or the Paradime API (an API key you create), with the permissions Paradime gives that user or key.
 
