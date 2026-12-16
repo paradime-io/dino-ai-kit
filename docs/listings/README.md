@@ -14,7 +14,7 @@ None of the four directories asks for screenshots or a video for these submissio
 
 ## Order
 
-1. Deploy the tool annotations in `paradime-backend` (branch `km/mcp-tool-annotations`, see [claude-connector.md](claude-connector.md)), then submit the **Claude connector**.
+1. Deploy the tool annotations in `paradime-backend` (branch `eng-6427-mcp-tool-annotations`, PR #5731, see [claude-connector.md](claude-connector.md)), then submit the **Claude connector**.
 2. Submit the **Claude plugin** (the repository may stay private until it goes live).
 3. Upload the **OpenAI** ZIP.
 4. Make the repository public, then submit to **Cursor** and open the **xAI** PR with the commit from `main`.

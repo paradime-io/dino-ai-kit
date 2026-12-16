@@ -4,7 +4,7 @@ Portal: https://claude.ai/directory/manage → **Submit new** → **MCP connecto
 
 ## Before submitting
 
-**Tool annotations.** The directory requires a `title` and a `readOnlyHint` or `destructiveHint` on every tool. They are added in `paradime-backend` on the branch `km/mcp-tool-annotations`, which has to be deployed before the portal's Tools step syncs the tools:
+**Tool annotations.** The directory requires a `title` and a `readOnlyHint` or `destructiveHint` on every tool. They are added in `paradime-backend` on the branch `eng-6427-mcp-tool-annotations` ([PR #5731](https://github.com/paradime-io/paradime-backend/pull/5731)), which has to be deployed before the portal's Tools step syncs the tools:
 
 - Every tool sends a `title` (top level and in `annotations`): the DinoAI tool registry's display name, or, for the warehouse metadata tools that have none, one built from the tool name ("List tables in a Snowflake schema").
 - Every tool sends `readOnlyHint`. Eight tools write: `rename_file`, `run_sql_query`, `trigger_bolt_schedule_run`, `trigger_bolt_schedule_run_with_overrides`, `trigger_dinoai_agent_session` and `send_dinoai_agent_session_message` with `destructiveHint: true`; `create_pull_request` and `switch_workspace` with `destructiveHint: false`.
