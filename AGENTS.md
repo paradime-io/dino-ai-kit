@@ -38,7 +38,6 @@ plugins/dino-ai/                         the plugin (published name: paradime)
 install.sh / install.ps1 / bin/install.mjs   installers
 scripts/package.py                       builds the Codex directory ZIP (plugin without hooks)
 tests/                                   unittest suite + run-tests.sh / run-tests.ps1
-docs/publishing.md                       how to release to each plugin directory
 ```
 
 ## Rules

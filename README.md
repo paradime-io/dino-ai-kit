@@ -143,7 +143,7 @@ bash tests/run-tests.sh --verbose      # macOS, Linux
 claude plugin validate ./plugins/dino-ai --strict
 ```
 
-The tests use the standard library only, call no network and need no Paradime account. CI runs them on Linux, macOS and Windows. [AGENTS.md](AGENTS.md) describes the layout and the rules; [docs/publishing.md](docs/publishing.md) covers releasing to the plugin directories.
+The tests use the standard library only, call no network and need no Paradime account. CI runs them on Linux, macOS and Windows. [AGENTS.md](AGENTS.md) describes the layout and the rules.
 
 ## License
 
