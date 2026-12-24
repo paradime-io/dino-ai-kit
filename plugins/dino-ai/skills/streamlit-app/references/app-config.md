@@ -84,4 +84,4 @@ When the user needs something `APP` cannot express (a second page, a custom calc
 
 ## Versions
 
-`requirements.txt` pins `streamlit==1.65.0`, `pandas==2.3.3`, `altair==6.2.2`, installed from PyPI. The template was run on Python 3.11 with exactly these. If you change a pin, reinstall into a fresh virtual environment and run the app before handing it over.
+`requirements.txt` pins `streamlit==1.68.0`, `pandas==2.3.3`, `altair==6.2.2`, and two packages Streamlit depends on, `pillow==13.0.0` and `pyarrow==26.0.1`, so that the versions with security fixes are the ones installed. All are installed from PyPI. The template was run on Python 3.11 with exactly these. If you change a pin, reinstall into a fresh virtual environment and run the app before handing it over.

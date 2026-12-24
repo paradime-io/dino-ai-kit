@@ -652,7 +652,7 @@ noscript p { padding: 12px; }
           if (chart.type === 'scatter') buildScatter(chart, dataset, canvas);
           else buildCartesian(chart, dataset, canvas, holder);
         } catch (error) {
-          holder.replaceWith(el('div', { class: 'empty', text: 'This chart could not be drawn: ' + error.message }));
+          card.replaceChild(el('div', { class: 'empty', text: 'This chart could not be drawn: ' + error.message }), holder);
           details.setAttribute('open', '');
         }
       } else {
